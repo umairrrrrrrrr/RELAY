@@ -8,6 +8,12 @@ A clean run takes more than speed. Every guard must be defeated before the exit 
 
 [Windows build](https://github.com/umairrrrrrrrr/RELAY/releases/latest) · [Gameplay clip](Media/Relay-Motion.mp4) · [Project credits](ThirdPartyNotices.txt)
 
+## Design files
+
+- [Game design document](Docs/RELAY-Game-Design.pdf) · [Editable Word document](Docs/RELAY-Game-Design.docx)
+- [Project presentation](Docs/RELAY-Presentation.pdf) · [PowerPoint](Docs/RELAY-Presentation.pptx)
+- [Google Play listing concept](Docs/RELAY-Play-Store.png) · [PDF](Docs/RELAY-Play-Store.pdf) · [Icon](Media/RELAY-Icon.png) · [Feature graphic](Media/RELAY-Feature.png)
+
 ## Play on Windows
 
 Download the game ZIP from Releases, extract the whole folder and run Relay.exe. Choose Cinder Line and press Enter. Hold D to vault the first cyan crate, press S before the shutter and jump just before the roof edge. Tap J three times as you approach the first guard.
