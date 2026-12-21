@@ -103,7 +103,14 @@ public partial class NightRun {
    Rect(a-.3f,h,.6f,3.7f,Hex(0xb735ff,.38f));
    Rect(a-.28f,h,.045f,3.7f,Hex(0xf78dff));Rect(a+.25f,h,.045f,3.7f,Hex(0xf78dff));
    for(int j=0;j<14;j++)Rect(a-.25f,h+Repeat(j*.26f+clock,3.7f),.5f,.04f,Hex(0xffe4ff,.61f));
-   Rect(a-.41f,h+3.7f,.82f,.14f,black);
+   Rect(a-CapHalf,h+3.7f,2*CapHalf,.14f,black);
+   Rect(a-CapHalf,h+PhaseTop-.06f,2*CapHalf,.06f,ice);
+   for(int side=-1;side<=1;side+=2){
+    float lip=a+side*ShelfOffset-ShelfHalf;
+    Rect(lip,h+PhaseStep-.19f,2*ShelfHalf,.19f,deep);
+    Rect(lip,h+PhaseStep-.06f,2*ShelfHalf,.06f,ice);
+    for(int n=0;n<3;n++)Rect(lip+.12f+n*.15f,h+PhaseStep-.15f,.08f,.045f,Accent);
+   }
   }
   if(shock>0)Oval(new(x,y),2.3f*(1-shock/.26f),.09f,Hex(0x95ffef,shock*3));
  }

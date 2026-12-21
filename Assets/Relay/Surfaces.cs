@@ -4,7 +4,22 @@ using V=UnityEngine.Vector2;
 using C=UnityEngine.Color;
 namespace Relay {
 public partial class NightRun {
- const float Hatch=1.88f;
+ const float Hatch=1.88f,ScanTop=2.54f,PhaseTop=3.84f,PhaseStep=1.92f;
+ const float ShelfOffset=1.44f,ShelfHalf=.64f,CapHalf=.74f;
+ // One-way tops, including the two approach shelves on each live phase gate.
+ float TrialSupport(float at,float feet,float h){
+  if(level==1){
+   foreach(float a in Stations)if(Abs(at-a)<=.88f&&feet>=h+ScanTop-.04f)return h+ScanTop;
+  }
+  for(int i=0;i<passed.Length;i++){
+   if(passed[i])continue;
+   float d=Abs(at-route.screens[i]);
+   if(d<=CapHalf&&feet>=h+PhaseTop-.04f)return h+PhaseTop;
+   if(Abs(d-ShelfOffset)<=ShelfHalf&&feet>=h+PhaseStep-.04f)return h+PhaseStep;
+  }
+  return h;
+ }
+ int jumpHeading;
  float arrival,aimX,flight,flightDuration,hopOrigin;
  bool quitting;
  bool OpenExit {
@@ -18,34 +33,52 @@ public partial class NightRun {
   foreach(float a in gates)if(Abs(a-at)<=.86f&&feet>=h+Hatch-.04f)return h+Hatch;
   if(level==0)for(int i=0;i<Stations.Length;i++)
    if((broken&(1<<i))==0&&Abs(Stations[i]-at)<.43f&&feet>=h+1.40f)return h+1.44f;
-  return h;
+  return TrialSupport(at,feet,h);
  }
  bool UnderGate { get { if(y>=Floor(x)+Hatch-.05f)return false;foreach(float a in gates)if(Abs(x-a)<.94f)return true;return false;} }
  void TargetJump(int move){
   flight=0;
-  if(y>Floor(x)+.2f||dash>0)return;if(move==0)move=dir;
+  if(dash>0||deck!=0)return;if(move==0)move=dir;
   float best=4.85f,top=0,goal=0;
   void Pick(float a,float height){
    float d=(a-x)*move;
-   if(d<.24f||d>=best||Abs(Floor(a)-y)>.12f)return;
-   best=d;top=height;goal=a;
+   float rise=Floor(a)+height-y;
+   if(d<.24f||d>=best||rise< -3.05f||rise>ScanTop+.03f||Abs(Floor(a)-Floor(x))>.12f)return;
+   if(Abs(rise)<.08f&&d<1.1f)return;
+   if(rise<0&&d<1.12f)return;
+   best=d;top=rise;goal=a;
   }
   foreach(float a in crates)Pick(a,.91f);
   foreach(float a in gates)Pick(a,Hatch);
   if(level==0)for(int i=0;i<Stations.Length;i++)if((broken&(1<<i))==0)Pick(Stations[i],1.44f);
-  if(top==0)return;
-  aimX=goal;hopOrigin=x;
-  flight=flightDuration=Clamp(best/Speed,.49f,.67f);
+  if(level==1)foreach(float a in Stations)Pick(a,ScanTop);
+  for(int i=0;i<passed.Length;i++){
+   if(passed[i])continue;
+   float a=route.screens[i];
+   // A runner pressed against the field can spring straight up to its near shelf.
+   if(Abs(a-x)<ShelfOffset+.76f&&y<Floor(a)+.2f&&(a-x)*move>0){
+    goal=a-Sign(a-x)*ShelfOffset;best=Abs(goal-x);top=PhaseStep;break;
+   }
+   if(y<Floor(a)+PhaseStep-.1f)Pick(a-move*ShelfOffset,PhaseStep);
+   Pick(a,PhaseTop);
+  }
+  if(best==4.85f)return;
+  aimX=goal;hopOrigin=x;jumpHeading=move;
+  flight=flightDuration=Clamp(best/Speed,top>2.1f?.66f:top>1.5f?.58f:.49f,.67f);
+  // Carry a shallow jump down from a higher cap to the next reachable object.
+  if(top<0)flight=flightDuration=Max(flight,(5+Sqrt(25-48*top))/24);
   vy=top/flight+12*flight+.11f;launch=0;
  }
  void AimStep(float dt,int move){
   if(flight<=0)return;
-  if(dive||dash>0||stun>0||move*Sign(aimX-hopOrigin)<0||death>0){flight=0;return;}
+  if(dive||dash>0||stun>0||move*jumpHeading<0||death>0){flight=0;return;}
   Dec(ref flight,dt);
   float u=1-flight/flightDuration;
   float horizontal=(aimX-hopOrigin);
   // Delay forward travel on close jumps until the toes clear the lip.
   float scaled=Lerp(u,u*u*u,Clamp01(1-Abs(horizontal)/4.85f));
+  // Ease onto short tops without a last-frame burst of forward speed.
+  if(Abs(horizontal)<2.8f)scaled=Lerp(scaled,Ease(u),.72f);
   v=(hopOrigin+horizontal*scaled-x)/dt;
  }
  void FinishShot(float dt,bool skip){
@@ -155,4 +188,3 @@ public partial class NightRun {
  }
 }
 }
-

@@ -171,11 +171,11 @@ public partial class NightRun {
   for(int i=0;i<route.screens.Length;i++){
    float a=route.screens[i],d=Abs(a-x);
    if(!passed[i]&&d>.36f&&d<2.75f&&flow<30)flow=30;
-   if(d<.36f){
+   if(d<.36f&&y<Floor(a)+PhaseTop-.045f){
     if(dash>0){
      if(!passed[i]){passed[i]=true;Play(Cue.Phase,.51f);Gain(35,"PHASE BREAK");Burst(x,y+1,16,ice);}
     }else if(!passed[i]){
-     x=a-.38f;v=0;flow=Max(30,flow);
+     x=a+(x<a?-.38f:.38f);v=0;flow=Max(30,flow);
     }
    }
   }

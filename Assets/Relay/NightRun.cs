@@ -166,6 +166,11 @@ public partial class NightRun : MonoBehaviour {
   Paint();
  }
  static void Dec(ref float f,float dt){f=Max(0,f-dt);}
+ float compression;
+ void SettleFeet(float speed){
+  compression=Lerp(.32f,1.04f,Ease((speed-2)/11));
+  land=.26f;
+ }
  void Tick(float dt,int move,bool low,bool attack,bool block,bool boost){
   clock+=dt;Dec(ref boostTimer,dt);AdvanceSkills(dt);Dec(ref burstTime,dt);
   furthest=Max(furthest,x);Dec(ref launch,dt);Dec(ref notice,dt);Dec(ref shake,dt);Dec(ref safe,dt);Dec(ref stun,dt);Dec(ref hit,dt);Dec(ref chain,dt);
@@ -184,8 +189,8 @@ public partial class NightRun : MonoBehaviour {
    float travel=high?Ease((t-.29f)/.71f):t;
    if(!high&&toY>fromY+.5f)x=MoveTowards(x,toX,Abs(toX-x)*Min(1,dt/Max(dt,before)));
    else x=Lerp(fromX,toX,travel);
-   y=high?Lerp(fromY,toY,Ease((t-.185f)/.69f))+.14f*Sin(PI*Clamp01((t-.185f)/.815f)):Lerp(fromY,toY,Ease((t-.09f)*1.63f))+Sin(PI*t)*.71f;
-   if(mantle==0){ground=true;land=.21f;v=dir*Speed;Play(StepSound,.49f);}
+   y=high?Lerp(fromY,toY,Ease((t-.185f)/.69f))+.14f*Sin(PI*Clamp01((t-.185f)/.815f)):Lerp(fromY,toY,Ease((t-.09f)*1.63f))+Sin(PI*t)*.71f*Ease((1-t)*3.4f);
+   if(mantle==0){ground=true;SettleFeet(high?3:5);v=move==0?0:dir*Speed;Play(StepSound,.49f);}
   }else{
    if(ground)grace=.11f;else Dec(ref grace,dt);
    if(stun<=0){
@@ -233,7 +238,7 @@ public partial class NightRun : MonoBehaviour {
      if(y<=f&&vy<=0){
       if(dive&&Abs(v)>4&&move==dir){slide=.38f;slideHit=false;launch=.21f;Play(Cue.Slide,.35f);}
       if(dive){shock=.26f;shake=.1f;Burst(x,f+.05f,15,Fabric);foreach(var foe in foes)if(foe.hp>0&&Abs(foe.x-x)<2.3f&&Abs(foe.y-f)<.5f)Strike(foe,2,foe.x>x?1:-1);dive=false;Note("DROP STRIKE");}
-      if(f>Floor(x)+.5f){flight=0;v=move*Speed;Burst(x,f,6,ice);Play(Cue.Grip,.37f);if(x>lastLanding+1.5f&&x>=furthest)Gain(12,"STEP UP");lastLanding=Max(lastLanding,x);}y=f;ground=true;land=.21f;Play(Cue.Land,Clamp(-vy*.057f,.27f,.83f));Play(StepSound,.31f);Burst(x,y,7,gold);if(vy< -7&&Abs(v)>5&&x>=furthest&&x>lastLanding+1.5f){lastLanding=x;Gain(15,"CLEAN LANDING");}vy=0;}
+      if(f>Floor(x)+.5f){flight=0;v=move*Min(Speed,Max(2,Abs(v)));Burst(x,f,6,ice);Play(Cue.Grip,.37f);if(x>lastLanding+1.5f&&x>=furthest)Gain(12,"STEP UP");lastLanding=Max(lastLanding,x);}y=f;ground=true;SettleFeet(-vy);Play(Cue.Land,Clamp(-vy*.057f,.27f,.83f));Play(StepSound,.31f);Burst(x,y,7,gold);if(vy< -7&&Abs(v)>5&&x>=furthest&&x>lastLanding+1.5f){lastLanding=x;Gain(15,"CLEAN LANDING");}vy=0;}
     }
     if(y< -5){death=.36f;streak=0;Play(Cue.Collapse);}
    }
@@ -279,13 +284,13 @@ public partial class NightRun : MonoBehaviour {
    else Note("CLEAR GUARDS   /   "+live+" LEFT");
   }
   stride=MoveTowards(stride,Clamp01(Abs(v)/Speed),dt*6);
-  air=MoveTowards(air,ground||mantle>0?0:1,dt*9);
+  air=MoveTowards(air,ground||mantle>0?0:1,dt*(ground?7.6f:9));
   lean=MoveTowards(lean,slide>0?1:0,dt*8);
   closeUp=Lerp(closeUp,noZoom?0:fight*(1-stride*.47f),1-Exp(-6*dt));
   float prev=phase;phase+=Min(Abs(v)*1.57f,12.6f)*dt;
   if((ground||onWall)&&slide==0&&FloorToInt((prev+.27f)/PI)!=FloorToInt((phase+.27f)/PI))Play(StepSound,.39f,Sin(phase)*.12f);
   cam=SmoothDamp(cam,x+dir*Lerp(2.25f+stride*1.1f,.64f,closeUp),ref follow,.24f,35,dt);
-  camY=SmoothDamp(camY,hanging?toY+.37f:(x>Fork&&x<Fork+30?BaseY+Max(0,y-BaseY)*.88f:Max(-.5f,y*.35f+Max(0,Floor(x))*.65f))+1.65f-.39f*closeUp,ref vertical,.28f,15,dt);
+  camY=SmoothDamp(camY,hanging?toY+.37f:(x>Fork&&x<Fork+30?BaseY+Max(0,y-BaseY)*.88f:Max(-.5f,y*.35f+Max(0,Floor(x))*.65f)+.42f*Max(0,y-Floor(x)-2)*Clamp01(Floor(x)+1))+1.65f-.39f*closeUp,ref vertical,.28f,15,dt);
  }
 }
 }

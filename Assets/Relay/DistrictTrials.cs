@@ -79,6 +79,8 @@ public partial class NightRun {
      float p=a+s*.79f;Rect(p-.04f,h,.08f,2.54f,Hex(0x243452));
      Rect(p-.09f,z-.12f,.18f,.24f,deep);Oval(new(p,z),.067f,.067f,ice);
     }
+    Rect(a-.88f,h+ScanTop-.14f,1.76f,.14f,deep);
+    Rect(a-.88f,h+ScanTop-.06f,1.76f,.06f,ice);
     Rect(a-.8f,z-.11f,1.6f,.22f,Hex(0xff209e,.37f));
     Rect(a-.8f,z-.036f,1.6f,.072f,Hex(0xffb6de));
    }else if(level==2){
@@ -147,4 +149,3 @@ public partial class NightRun {
  }
 }
 }
-

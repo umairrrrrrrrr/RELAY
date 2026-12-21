@@ -12,7 +12,7 @@ Action alerts show short event names during play. Boss warnings and a locked lif
 Esc from Home or the power icon opens the exit confirmation. Enter exits and Esc cancels.
 
 RUN
-A/D move. Space jumps. Run into a low crate to vault automatically, or press Space on approach to land on its cyan top. Shutters and striped barriers also support jumps. Jump again from the top to extend a line.
+A/D move. Space jumps. Run into a low crate to vault automatically, or press Space on approach to land on its cyan top. Shutters, striped barriers and scanner frames have cyan landing edges. Jump onto them from a clear approach. Jump again from the top to extend a line.
 At a reachable roof edge the runner catches the lip. Hold toward the roof to climb or release the movement keys to hang. Press Space to pull up, S to drop or jump away from the ledge for a wall kick that recharges Air Step. From a standstill at a roof edge, press S to lower into a hang.
 S slides on the ground. In the air it sends you into a drop strike. Keep running forward to carry the landing into a slide. Jump out of a slide with Space.
 At the illuminated stripe, press Space while moving right to jump onto the cyan ledges. Tap Space again on each landing to reach the moving deck. You can also use W + D in the illuminated takeoff zone beyond the last city rooftop. Hold D through the climb, let the runner push off, then jump near the right edge of the moving deck. Alternatively, stay low and jump the two red grids. A missed upper jump can land on the lower path.
@@ -26,9 +26,12 @@ Press X with full charge. Parkour and combat build charge separately from Flow.
 Kira uses Slipstream for speed and safety. Vale uses Iron Guard for a shield and attack boost. Rook hits nearby enemies with Aftershock.
 Campaign finishes award each runner 40 XP plus 4 per signal and 3 per counter up to 15 counter XP. Every 120 XP increases mastery, up to rank five. Mastery extends the timed powers or increases Aftershock damage.
 
+PHASE WALLS
+In Blast Furnace and White Silence, press Space on approach to reach the near shelf, then jump again to land on the cap. Jump onward or drop down the far side. Left Shift still breaks the field with a dash and removes its shelves.
+
 DISTRICTS
 01  Cinder Line     Strike striped boards with J or jump. Parry Ram's charge.
-02  Night Current   Slide under scanners and Siren's beam.
+02  Night Current   Jump onto the cyan scanner frames or slide under the beam. Slide under Siren's beam.
 03  Blast Furnace   Jump flame vents and Kiln's shockwave.
 04  White Silence   Slide through wind and move away from Rime's marked spikes.
 Bosses speed up below half health. Beat every opponent to open the extraction lift. Walk in when its lights turn cyan. Press Space or Enter to skip the finish animation.

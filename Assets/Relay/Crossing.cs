@@ -48,7 +48,7 @@ public partial class NightRun {
   float goal=next==6?Fork+12.75f:StepCenter(next)+.12f;
   float rise=(next==6?BaseY+4.69f:DeckTop(next))-y;
   if(rise<=0||rise>2.04f||goal<=x)return false;
-  aimX=goal;hopOrigin=x;
+  aimX=goal;hopOrigin=x;jumpHeading=1;
   flight=flightDuration=Clamp((goal-x)/Speed,.54f,.70f);
   vy=rise/flight+12*flight+.14f;
   return true;
@@ -65,7 +65,7 @@ public partial class NightRun {
   int surface=DeckAt(x);
   float top=DeckTop(surface);
   if(surface!=0&&vy<=0&&oldY>=top-.046f&&y<=top+.002f){
-   if(!ground){flight=0;grace=.11f;stepped=false;land=.21f;Play(Cue.Land,.5f);Burst(x,top,6,Accent);}
+   if(!ground){flight=0;grace=.11f;stepped=false;SettleFeet(-vy);Play(Cue.Land,.5f);Burst(x,top,6,Accent);}
    y=top;ground=true;deck=surface;vy=0;dive=false;
   }else deck=0;
   if(a<0||a>28)return;

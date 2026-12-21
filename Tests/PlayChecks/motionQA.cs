@@ -13,7 +13,7 @@ var item=ty.GetProperty("route",flags).GetValue(r);
 var coils=(float[])item.GetType().GetField("coils").GetValue(item);
 var walls=(float[])item.GetType().GetField("screens").GetValue(item);
 float fork=(float)ty.GetProperty("Fork",flags).GetValue(r);int ridden=0,wall=0;int catches=0;float old=0;trace.Append("Route "+(l+1)+" ");
-for(int n=0;n<8800;n++){
+for(int n=0;n<10800;n++){
 float reserve=(float)G("bank")-1f/120;S("elapsed",n/120f);S("bank",reserve);if(mode==1&&reserve<=0)break;
 float frozen=(float)G("freeze");if(frozen>0){S("freeze",frozen-1f/120);continue;}
 float x=(float)G("x");bool jump=false;

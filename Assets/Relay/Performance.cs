@@ -33,9 +33,19 @@ public partial class NightRun {
    guard.hp<=0?Ease(guard.fall*5.5f):Ease(guard.stun/.43f)*Ease((.45f-guard.stun)/.066f);
   float collapse=hero?(life<=0?Ease(1-death/.58f):0):Ease(guard.fall);
   float charge=hero?Sin(PI*dash/.18f):0;
-  float squat=hero?Sin(PI*land/.21f):0;
+  // Weight transfers quickly onto the lead foot, then releases more gradually.
+  float settle=1-land/.26f;
+  float squat=hero?compression*Pulse(settle,0,.29f,.33f,1)*(1-slideMix)*(1-Ease(air)*.45f):0;
   // vy is zeroed on impact. Hold the end of the take during recovery.
   float airTime=hero?(ground?1:Clamp01(.5f-vy/20.2f)):0;
+  float reachFloor=0;
+  if(hero&&vy<0){
+   float contactY=Support(px,py);
+   int landingDeck=DeckAt(px);
+   if(landingDeck!=0&&py>=DeckTop(landingDeck)-.04f)contactY=DeckTop(landingDeck);
+   reachFloor=Ease((-vy-2)/6)*Ease(1-(py-contactY)/.84f);
+  }
+  if(hero&&ground)reachFloor=Ease(air);
   float guardTime=Repeat(clock*.82f+.002f*px,1);
   float stance=fighting*(1-slideMix)*(1-jump);
   Blend(ActionTake.Relax,Repeat(clock*.52f,1),1);
@@ -163,7 +173,22 @@ public partial class NightRun {
     pitch=Lerp(pitch,side==1?-.31f:0,contact);
     foot.y=Lerp(foot.y,.1f+Max(0,-pitch)*.127f,contact);
    }
-   if(jump>0)foot=P.Lerp(foot,root+ankle,jump);
+   if(jump>0){
+    // Short precision jumps should not inherit the full running split of the leap clip.
+    P airborne=root+ankle;
+    float tuck=Pulse(airTime,.12f,.39f,.56f,.84f)*(1-attackLayer)*(1-climb);
+    float shortHop=flight>0?Clamp01(1-Abs(aimX-hopOrigin)/5)*Ease(flight/.15f):0;
+    airborne.x*=1-tuck*(.31f+.32f*shortHop);
+    airborne.y+=.082f*tuck;
+    foot=P.Lerp(foot,airborne,jump);
+    float landingWeight=Lerp(1,.38f,Ease((Abs(stepPhase)-.12f)/.22f));
+    foot.y=Lerp(foot.y,floor,landingWeight*reachFloor*jump);
+    foot.y=Max(foot.y,floor-.015f);
+   }
+   if(squat>0){
+    foot.y=Lerp(foot.y,floor,squat*(1-pace*.6f));
+    pitch=Lerp(pitch,0,squat*.55f);
+   }
    if(climb>0){foot.y+=climb*(.13f+.12f*Sin(stepPhase*PI*2));foot.z+=climb*.21f;}if(hero&&dive)foot=P.Lerp(foot,new P(outward*.19f,.095f,z),jump);
    if(plant>0){
     float u=Ease((vault-(side==0?.065f:.21f))/.62f);
