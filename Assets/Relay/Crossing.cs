@@ -98,7 +98,13 @@ public partial class NightRun {
   bool winding=g.wind>0;
   if(winding){
    Dec(ref g.wind,dt);
-   if(level==0&&g.wind<.22f)g.x=Clamp(g.x+g.dir*dt*11,Fork+31,End-.6f);
+   if(level==0&&g.wind<.22f){
+    // Stop shoulder to shoulder. A jump over the charge still lets Ram run through.
+    float ahead=(x-g.x)*g.dir;
+    float advance=ahead>=0&&y-g.y<1.45f?Clamp(ahead-1.04f,0,dt*11):dt*11;
+    g.x=Clamp(g.x+g.dir*advance,Fork+31,End-.6f);
+    distance=Abs(x-g.x);
+   }
    if(g.wind==0){
     burstTime=.29f;g.wait=Enraged?1.04f:1.39f;shake=.13f;
     Play(level==1?Cue.Coil:level==3?Cue.Phase:Cue.Kick,.64f);
@@ -179,6 +185,13 @@ public partial class NightRun {
   Rect(left,z0+.07f,width*f,.055f,gold);
   if(burstTime>0){
    Color tint=Sigil;tint.a=burstTime/.29f;
+   if(level==0){
+    for(int k=0;k<5;k++){
+     float z=h+.41f+k*.21f;
+     Line(new(b-attackDir*.26f,z),new(b-attackDir*(1.04f+.16f*k),z-.05f),.055f,tint,0);
+    }
+    return;
+   }
    for(int k=0;k<16;k++){
     float p=left+width*k/16;
     Line(new(p,z0),new(p+.09f,z0+(level==3?2.45f:level==1?.28f:.77f)),width/16,tint,level==1?width/16:0);

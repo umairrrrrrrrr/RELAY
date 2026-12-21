@@ -163,8 +163,8 @@ public partial class NightRun {
   float pan=(g.x-x)*.15f;
   bool melee=hit>0&&dash==0&&slide==0;
   string sound=melee&&ground&&combo!=3?weapon==5?"baton":weapon==6?"tonfa":weapon==7?"wrap":"fist":"fist";
-  Fx(sound,.55f,pan,true);Fx(g.maxHP>=5?"armor":"guard",.36f,pan,true);
-  if(g.hp<=0||damage>1)Play(Cue.Heavy,.34f,pan);
+  Fx(sound,combo==2?.61f:.53f,pan,true);Fx(g.maxHP>=5?"armor":"guard",damage>1?.45f:.32f,pan,true);
+  if(g.hp<=0||damage>1)Play(Cue.Heavy,g.hp<=0?.53f:.42f,pan);
  }
  void PowerArt(){
   void Ring(float a,float b,float rx,float ry,Color c,float thickness){

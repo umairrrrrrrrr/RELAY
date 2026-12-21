@@ -29,7 +29,7 @@ public partial class NightRun {
       counters++;Mission(true);Strike(g,weapon==6?4:3,-g.dir);
       g.stun=.54f;g.pressure=0;g.followUp=false;Note("PERFECT COUNTER");Play(Cue.Parry,.67f);
      }else{
-      if(connects)TakeHit(g.dir,arena&&heavy?2:1);
+      if(connects)TakeHit(g.dir,arena&&heavy?2:1,low);
       if(g.style==Style.Striker&&!g.followUp&&dist<2.3f){g.wait=.2f;g.followUp=true;}
       else g.followUp=false;
      }
@@ -44,7 +44,7 @@ public partial class NightRun {
      float speed=heavy?2.3f:g.style==Style.Striker?4.4f:2.8f+level*.24f;
      g.x=GuardStep(g,g.x+g.dir*dt*speed);
     }else if(g.wait<=0){
-     g.wind=Warning(g);Play(Cue.Warning,.31f,diff*-.18f);
+     g.rear=heavy||g.followUp;g.wind=Warning(g);Play(Cue.Warning,.31f,diff*-.18f);
     }
    }
   }else if(g.wind>0){g.wind=0;g.followUp=false;g.wait=.22f;}
@@ -53,12 +53,12 @@ public partial class NightRun {
   g.walk=MoveTowards(g.walk,travel>.0001f?1:0,dt*7);
  }
  void StartRound(){
-  round++;rest=0;burstTime=0;
+  runnerReaction=default;cameraKick=freeze=0;round++;rest=0;burstTime=0;
   bool pair=round==4;
   foes=new Guard[pair?2:1];
   for(int i=0;i<foes.Length;i++){
    var g=foes[i]=new Guard();
-   g.style=(Style)(1+(round-1+i+variant+level)%3);
+   g.style=round==5?Style.Patrol:(Style)(1+(round-1+i+variant+level)%3);
    g.home=g.x=Fork+(i==0?40.7f:31.9f);g.y=BaseY;g.dir=i==0?-1:1;
    g.maxHP=g.hp=round==5?12+2*level:pair?4:4+level+(g.style==Style.Enforcer?2:0);
    g.braced=g.style==Style.Enforcer||round==5;g.wait=.54f+i*.34f;

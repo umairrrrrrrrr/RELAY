@@ -19,7 +19,7 @@ At the illuminated stripe, press Space while moving right to jump onto the cyan 
 Each path has a cache. Finish with it for a first-time 75 CR bonus per path per district.
 
 COMBAT
-J attacks. K counters just before impact. Left Shift dashes using 30 Flow.
+Tap J three times for a jab, cross and finishing kick. The third strike breaks a raised guard. Press J in the air for a flying kick. K counters just before impact. Left Shift dashes using 30 Flow.
 The lower icons from left to right are Shockwave, Aegis, signature power, Air Step and Overdrive. A small lock means a skill still needs to be purchased. The rings show recharge or remaining effect time.
 Q Shockwave, E Aegis, double Space Air Step, F Overdrive. Unlock these under Skills.
 Press X with full charge. Parkour and combat build charge separately from Flow.

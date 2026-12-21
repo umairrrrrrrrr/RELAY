@@ -40,7 +40,7 @@ public partial class NightRun {
   renderFrame++;normals.Clear();verts.Clear();colors.Clear();inds.Clear();
   float half=Max(4.2f,6.65f/Max(.6f,lens.aspect))*(Front?1:1-.19f*closeUp),w=half*lens.aspect+1;
   lens.orthographicSize=half;
-  lens.transform.position=new Vector3(cam+(steady?0:shake*Sin(clock*174)),camY+(steady?0:shake*Cos(clock*139)),-10);
+  lens.transform.position=new Vector3(cam+(steady?0:cameraKick+shake*Sin(clock*174)),camY+(steady?0:shake*Cos(clock*139)),-10);
   float b=camY-1.65f,L=cam-w,R=cam+w;
   Sky(L,w,b);
   for(int i=0;i<43;i++){
@@ -144,7 +144,7 @@ public partial class NightRun {
   foreach(var g in foes){
    if(g.fall>=1)continue;
    if(Abs(g.x-cam)>w+.72f)continue;
-   Oval(new(g.x,g.y+.016f),.44f,.045f,black);
+   Oval(new(g.x-g.recoil,g.y+.016f),.44f,.045f,black);
    Body(g.x-g.recoil,g.y,g.dir,g);
    if(g.hp>0){
     Rect(g.x-.42f,g.y+2.19f,.84f,.068f,black);Rect(g.x-.42f,g.y+2.19f,.84f*g.hp/g.maxHP,.068f,Boss(g)?red:Trim(g));
