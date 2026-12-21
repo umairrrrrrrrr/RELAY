@@ -63,13 +63,13 @@ public partial class NightRun {
   Box(91,y0+65,254,4,panel);Box(91,y0+65,254*Clamp01((float)value/target),4,Accent);
  }
  bool Nav(string icon,string name,string key,float row){
-  bool over=Over(909,row,332,58);Box(909,row,332,58,over?Hex(0x2a3548):Hex(0x101626,.93f));
+  bool over=Over(909,row,332,58);if(over)Plate(909,row,332,58,Hex(0x394666,.76f));Box(931,row+57,287,1,Hex(0xcceeff,.21f));
   Icon(icon,931,row+16,25,Accent);Text(975,row+28,name,23,paper);
-  Box(1162,row+15,53,28,panel);Text(1188,row+29,key,15,over?Accent:mutedText,1);return Tap(909,row,332,58);
+  Plate(1162,row+15,53,28,Hex(0x33415a,.76f));Text(1188,row+29,key,15,over?Accent:mutedText,1);return Tap(909,row,332,58);
  }
  void Lobby(){
-  Color dark=Hex(0x090e19,.94f);
-  Box(-2000,-1000,5500,1076,dark);Emblem(39,25,Accent);Text(97,37,"R E L A Y",29,paper);
+  Color dark=Hex(0x090e19,.77f);Atmosphere(true);
+  Box(39,76,1202,1,Hex(0xd9eeff,.27f));Emblem(39,25,Accent);Text(97,37,"R E L A Y",29,paper);
   Box(238,21,2,33,panel);Icon("award",263,24,26,gold);
   Text(300,36,trailTitles[Tier].ToUpperInvariant(),21,paper);
   Text(460,37,Tier+" / 4   SEALS",15,mutedText);
@@ -78,41 +78,41 @@ public partial class NightRun {
   if(Tap(1070,5,67,64))ToggleAudio();
   Box(1136,20,1,34,panel);Icon("settings",1157,23,28,Over(1140,0,61,76)?Accent:paper);
   Icon("circle-power",1220,23,27,Over(1202,0,76,76)?red:paper);if(Tap(1202,0,76,76)){quitting=true;return;}if(Tap(1140,0,61,76)){Show(Page.Options);return;}
-  Box(36,133,334,356,dark);Box(36,133,334,3,Accent);Icon("target",54,149,24,Accent);
+  Box(52,133,75,3,Accent);Icon("target",54,149,24,Accent);
   Text(89,160,"DAILY MISSIONS",24,paper);Text(345,160,"UTC   "+(System.DateTime.UtcNow.Date.AddDays(1)-System.DateTime.UtcNow).ToString(@"hh\:mm"),15,mutedText,2);
   Box(54,188,291,1,panel);
   MissionCard(204,"map",routes[DailyRoute].name,"Finish with 3 signals",Today<=claimDay?1:0,1,75);
   MissionCard(296,"swords","Clean sweep","Defeat 8 opponents",dailyKills,8,50);
   MissionCard(388,"shield","Read the strike","Perfect counters",dailyParries,3,50);
-  Box(909,133,332,126,dark);Box(909,133,332,3,Accent);
+  Box(931,133,75,3,Accent);
   Text(931,158,"RUNNER   /   MASTERY "+Master,15,Accent);
-  Text(931,195,names[runner].ToUpperInvariant(),37,paper);
+  Text(931,194,names[runner].ToUpperInvariant(),44,paper);
   Text(1218,197,Master==5?"MAX":mastery[runner]%120+" / 120 XP",15,mutedText,2);
   Box(931,229,286,6,panel);Box(931,229,286*(Master==5?1:mastery[runner]%120/120f),6,Accent);
   if(Nav("user-round","Change runner","C",270))ChangeRunner(1);
   if(Nav("shopping-bag","Loadout","TAB",336)){Show(Page.Shop);return;}
   if(Nav("zap","Skills","U",402)){Show(Page.Skills);return;}
   if(Nav("keyboard","Controls","H",468)){Show(Page.Guide);return;}
-  Box(909,552,332,119,dark);Icon("flame",931,571,24,gold);
+  Box(931,549,288,1,panel);Icon(runner==0?"flame":runner==1?"shield":"bolt",931,571,24,gold);
   Text(968,582,"X    "+powers[runner].ToUpperInvariant(),21,paper);
   Text(931,616,effectsText[runner],17,mutedText);
   Text(931,646,"Charge with parkour and takedowns",15,Accent);
-  Box(36,513,334,158,dark);
+  Box(56,511,289,2,Accent);
   Text(56,539,"DISTRICT   0"+(level+1)+"    /    "+grade[level],16,Accent);
-  Text(56,571,route.district.ToUpperInvariant(),25,paper);
+  Text(56,571,route.district.ToUpperInvariant(),29,paper);
   Text(56,604,arena?"5 waves    /    Final boss   "+calls[level]:practice?"Personal best    "+recordPractice+" m":End+" m    /    Boss   "+calls[level]+"    /    "+Limit+" s",17,mutedText);
   int paths=pathBook>>(level*2);
   Text(56,637,arena?"Win   +"+((arenaWins&(1<<level))==0?220:75)+" CR      /     +60 XP":practice?"Endless rotation    /    No credit rewards":"Street "+((paths&1)!=0?"done":"+75")+"     Sky "+((paths&2)!=0?"done":"+75")+"     "+((seals&(1<<level))!=0?"Seal earned":"Seal +100"),16,gold);
   if(arena)Text(56,660,records[level]>0?"Best   "+records[level].ToString("F2")+" s":"Break guard with kicks, counters or dash",14,mutedText);else if(!practice)Text(56,660,"Goals    "+Bits(badges[level])+"/3      Best    "+(best>0?best.ToString("F2")+" s":"—")+"      "+PlayerPrefs.GetInt(MedalKey)+"/3 medals",14,mutedText);
-  Box(428,494,424,43,dark);Icon(arena?"swords":practice?"infinity":"flag",452,504,22,Accent);
-  Text(640,515,arena?"GAUNTLET":practice?"ENDLESS PRACTICE":"CAMPAIGN",21,paper,1);Text(826,515,"V",16,Accent,2);
-  if(Tap(428,494,424,43))SwitchPractice();
-  Box(428,541,424,54,dark);
+  Plate(428,488,424,38,dark);Icon(arena?"swords":practice?"infinity":"flag",452,496,22,Accent);
+  Text(640,507,arena?"GAUNTLET":practice?"ENDLESS PRACTICE":"CAMPAIGN",21,paper,1);Text(826,507,"V",16,Accent,2);
+  if(Tap(428,488,424,38))SwitchPractice();RouteStrip();
+
   Icon("chevron-left",443,552,30,Accent);Icon("chevron-right",806,552,30,Accent);
-  Text(640,567,route.name.ToUpperInvariant(),27,paper,1);
-  if(Tap(428,541,212,54))Choose(level-1);else if(Tap(640,541,212,54))Choose(level+1);
-  Box(428,602,424,69,Over(428,602,424,69)?paper:Accent);
-  for(int j=0;j<3;j++)Slash(455+j*11,619,6,31,23,inkUI);Text(640,635,"START",39,inkUI,1);Icon("chevrons-right",790,620,32,inkUI);
+  Text(640,567,route.name.ToUpperInvariant(),33,paper,1);
+  if(Tap(428,548,212,48))Choose(level-1);else if(Tap(640,548,212,48))Choose(level+1);
+  Plate(428,602,424,69,Over(428,602,424,69)?paper:Accent);
+  for(int j=0;j<3;j++)Slash(473+j*11,619,6,31,23,inkUI);Text(640,635,"START",39,inkUI,1);Icon("chevrons-right",775,620,32,inkUI);
   if(Tap(428,602,424,69))Show(Page.Run);
  }
 

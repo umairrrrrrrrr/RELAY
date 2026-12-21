@@ -40,7 +40,7 @@ public partial class NightRun {
   renderFrame++;normals.Clear();verts.Clear();colors.Clear();inds.Clear();
   float half=Max(4.2f,6.65f/Max(.6f,lens.aspect))*(Front?1:1-.19f*closeUp),w=half*lens.aspect+1;
   lens.orthographicSize=half;
-  lens.transform.position=new Vector3(cam+(steady?0:cameraKick+shake*Sin(clock*174)),camY+(steady?0:shake*Cos(clock*139)),-10);
+  lens.transform.position=new Vector3(cam+(steady?0:shake*Sin(clock*106)),camY+(steady?0:shake*Cos(clock*81)),-10);
   float b=camY-1.65f,L=cam-w,R=cam+w;
   Sky(L,w,b);
   for(int i=0;i<43;i++){
@@ -118,8 +118,16 @@ public partial class NightRun {
   foreach(float a in gates)if(a>L-2&&a<R+2)Shutter(a,Floor(a));
   foreach(float a in posts){
    if(a==0||a<L-1||a>R+1)continue;
-   float h=Floor(a);Rect(a,h,.065f,2.65f,deep);Rect(a,h+2,.46f,.61f,posts[stage]>=a?ice:gold);
-   Rect(a+.12f,h+2.15f,.21f,.32f,deep);
+   float h=Floor(a);
+   C flag=posts[stage]>=a?ice:gold;
+   Rect(a,h,.054f,2.84f,deep);Rect(a-.017f,h+2.81f,.088f,.12f,flag);
+   // A small rippling pennant repeats the three strokes on the start sign.
+   for(int i=0;i<14;i++){
+    float u=i/14f;
+    float waveY=h+2.22f+.086f*u*Sin(a+clock*4.5f-5*u);
+    Rect(a+.045f+i*.067f,waveY+.08f*Max(0,i-10),.069f,.52f-.08f*Max(0,i-10),flag);
+   }
+   for(int j=0;j<3;j++)Line(new(a+.16f+j*.155f,h+2.34f),new(a+.27f+j*.155f,h+2.61f),.088f,deep);
   }
   if(level==3){
    // The summit lip is higher than a normal jump. Mark the catch point.

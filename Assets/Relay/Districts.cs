@@ -117,7 +117,22 @@ public partial class NightRun {
  void Portrait(float w,float b){
   float px=page==Page.Routes?cam:cam+Min(4.15f,(w-1)*.5f),h=b-(page==Page.Routes?-.22f:page==Page.Skills?.37f:.71f);
   Grad(cam-w,h-6,2*w,6,black,Hex(0x17172b));Rect(cam-w,h,2*w,.035f,Accent);
-  for(int j=0;j<12;j++)Rect(px-4+j*.78f,h-.32f,.71f,.05f,Hex(0x363448));
+  // Extend the district's rooftop materials and signal markings onto the dispatch deck.
+  Color signal=Accent;signal.a=.28f;
+  Skin(cam-w,h-.32f,w*2,.31f,0,Hex(0x4b4960));
+  for(int s=-1;s<=1;s+=2){
+   float post=px+s*2.44f;
+   Rect(Min(post,px+s*6),h+.49f,3.56f,.047f,deep);
+   Rect(Min(post,px+s*6),h+.84f,3.56f,.046f,deep);
+   Rect(post-.04f,h,.08f,.92f,deep);
+   Rect(post-.06f,h+.78f,.12f,.15f,Accent);
+   for(int j=0;j<3;j++){
+    float q=px+s*(1.55f+j*.18f);
+    Line(new(q,h-.22f),new(q+.085f,h-.06f),.064f,Accent);
+   }
+  }
+  Grad(px-1.5f,h,3,.38f,signal,Hex(0x060b15,0));
+  Rect(px-1.56f,h,3.12f,.046f,Accent);
   Oval(new(px,h+.03f),1.47f,.088f,black);
   Body(px,h,1,null);
  }

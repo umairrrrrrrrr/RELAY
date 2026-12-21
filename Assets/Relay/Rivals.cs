@@ -29,7 +29,7 @@ public partial class NightRun {
       counters++;Mission(true);Strike(g,weapon==6?4:3,-g.dir);
       g.stun=.54f;g.pressure=0;g.followUp=false;Note("PERFECT COUNTER");Play(Cue.Parry,.67f);
      }else{
-      if(connects)TakeHit(g.dir,arena&&heavy?2:1,low);
+      if(connects)TakeHit(g.dir,arena&&heavy?2:1);
       if(g.style==Style.Striker&&!g.followUp&&dist<2.3f){g.wait=.2f;g.followUp=true;}
       else g.followUp=false;
      }
@@ -53,7 +53,7 @@ public partial class NightRun {
   g.walk=MoveTowards(g.walk,travel>.0001f?1:0,dt*7);
  }
  void StartRound(){
-  runnerReaction=default;cameraKick=freeze=0;round++;rest=0;burstTime=0;
+  freeze=0;round++;rest=0;burstTime=0;
   bool pair=round==4;
   foes=new Guard[pair?2:1];
   for(int i=0;i<foes.Length;i++){
@@ -95,8 +95,8 @@ public partial class NightRun {
   if(arena&&rest>0&&round<5){Box(490,99,300,33,inkUI);Text(640,115,"WAVE CLEAR   /   +1 HEALTH",18,Accent,1);return;}
   if(target==null)return;
   int s=(int)target.style;
-  Box(503,97,274,34,inkUI);
-  Text(640,114,target.pressure>=2?"GUARD UP":target.wind>0?tellNames[s]:opponent[s],18,Trim(target),1);
+  Plate(503,97,274,34,Hex(0x080c19,.8f));
+  Text(640,114,target.wind>0?tellNames[s]:target.pressure>=2?"GUARD UP":opponent[s],18,Trim(target),1);
   if(target.wind>0)Box(503,131,274*Clamp01(1-target.wind/Warning(target)),4,Trim(target));
  }
 }

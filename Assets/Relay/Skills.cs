@@ -187,8 +187,8 @@ public partial class NightRun {
   for(int i=0;i<4;i++){
    float t=211+70*i;bool sel=skill==i;
    Color c=sel?inkUI:paper;
-   Box(50,t,503,61,sel?Accent:Over(50,t,503,61)?Hex(0x30374b):panel);
-   Icon(symbols[i],69,t+15,31,sel?inkUI:Accent);
+   Plate(50,t,503,61,sel?Accent:Over(50,t,503,61)?Hex(0x30374b):panel);
+   Icon(symbols[i],79,t+15,31,sel?inkUI:Accent);
    Text(120,t+30,skillNames[i],20,c);Text(348,t+31,binds[i],15,c,1);
    for(int j=0;j<3;j++)Box(439+j*31,t+27,25,7,j<tiers[i]?c:sel?Hex(0x182333,.27f):Hex(0x424a5d));
    if(Tap(50,t,503,61)){skill=i;toastTime=0;}

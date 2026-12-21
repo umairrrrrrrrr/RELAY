@@ -36,11 +36,13 @@ public partial class NightRun {
   }
  }
  void AbilityKey(float cx,string key,float w=26){
-  Box(cx-w*.5f,690,w,22,Hex(0x080c18,.96f));
+  Plate(cx-w*.5f-3,689,w+6,23,Hex(0x080c18,.89f));
   Box(cx-w*.5f,690,w,1.6f,Accent);
   Text(cx,701,key,16,paper,1);
  }
  void Abilities(){
+  Plate(432,649,416,21,Hex(0x080e1b,.83f));
+  Box(449,658,381,2,Accent);
   for(int i=0;i<4;i++){
    bool active=i==1?barrier>0:i==3&&drive>0;
    float total=i==1?12-tiers[i]:recharge[i];
@@ -59,20 +61,21 @@ public partial class NightRun {
   int alive=0;float first=End;
   foreach(var g in foes)if(g.hp>0){alive++;first=Min(first,g.x);}
   C back=Hex(0x090d19,.88f);
-  Box(26,23,290,80,back);Box(26,23,4,80,Accent);
+  Atmosphere(false);Box(43,27,41,2,Accent);
   Icon("heart",46,39,18,life<=2?red:paper);
   Text(76,47,names[runner].ToUpperInvariant(),21,paper);
   if(kit>8)Icon(kit==9?"bolt":kit==10?"footprints":"shield",176,37,19,kit==11?(savedByKit?mutedText:gold):Accent);
   Icon("zap",248,37,17,ice);Text(291,46,"×"+FloorToInt(flow/30),16,ice,2);
-  for(int i=0;i<5;i++)Box(47+i*50,66,46,10,i<life?(life<=2?red:paper):Hex(0x542e3c));
-  Box(47,83,246,5,panel);Box(47,83,2.46f*flow,5,ice);
-  Box(349,23,582,63,back);
+  for(int i=0;i<5;i++)Plate(47+i*50,65,48,12,i<life?(life<=2?red:paper):Hex(0x542e3c));
+  Box(47,83,246,5,Hex(0x273245));Box(47,83,2.46f*flow,5,ice);for(int t=1;t<=3;t++)Box(47+t*73.8f,83,2,5,inkUI);
+
   Text(370,44,"0"+(level+1)+"    /    "+route.name.ToUpperInvariant(),20,paper);
   Text(910,44,arena?"WAVE   "+round+" / 5":practice?"PRACTICE   "+(practiceMeters+(int)x)+" M":CeilToInt(Max(0,End-x))+" M",17,Accent,2);
   if(arena){for(int i=0;i<5;i++)Box(371+i*108,65,104,4,i<round?Accent:mutedText);}else{Box(371,65,538,4,Hex(0x495166));Box(371,65,538*Clamp01(x/End),4,Accent);
   for(int i=1;i<posts.Length;i++)Box(370+538*posts[i]/End,62,3,10,i<=stage?Accent:mutedText);
-  Dial(371+538*Clamp01(x/End),67,11,1,paper,true);}
-  Box(964,23,225,80,back);
+  float marker=371+538*Clamp01(x/End);
+  Dial(marker,67,16+2*Sin(clock*4),1,Accent);Dial(marker,67,8,1,paper,true);}
+
   Text(979,46,elapsed.ToString("0.00")+" s",23,paper);
   Text(1174,46,score.ToString("D5"),21,gold,2);
   Icon("swords",980,69,17,mutedText);Text(1006,78,alive.ToString(),15,paper);
@@ -80,12 +83,13 @@ public partial class NightRun {
   Icon("award",1119,69,17,Accent);Text(1143,78,CleanCount+"/"+Stations.Length,15,paper);}
   Dial(1229,48,52,1,back,true);Icon("pause",1218,37,22,paper);
   if(Tap(1201,19,59,59))PauseRun();
-  FightReadout();bool boss=BossWave&&x>Fork+27&&Chief.hp>0;
+  bool boss=BossWave&&x>Fork+27&&Chief.hp>0;if(!boss)FightReadout();
   if(boss){
-   Box(465,95,350,49,back);
+   Plate(450,93,380,50,back);
    Text(481,113,calls[level]+(Enraged?"   II":"   I"),19,Sigil);
+   if(Chief.wind>0)Box(482,138,316*Clamp01(1-Chief.wind/Tell),2,gold);
    Text(798,113,Chief.hp+" / "+Chief.maxHP,15,paper,2);
-   Box(482,128,316,6,panel);Box(482,128,316f*Chief.hp/Chief.maxHP,6,Sigil);
+   Box(482,128,316,6,panel);Box(482,128,316f*Chief.hp/Chief.maxHP,6,Sigil);Box(639,127,2,8,inkUI);
   }
   bool locked=!arena&&!practice&&alive>0&&x>=End-4;
   bool warning=boss&&Chief.wind>0;
@@ -93,8 +97,8 @@ public partial class NightRun {
     locked?"LIFT LOCKED   ·   "+alive+(alive==1?" GUARD":" GUARDS"):
     first<x-3&&!arena&&!practice?"GUARD BEHIND":notice>0?message:"";
   if((locked||warning||!hideHints)&&alert!=""&&!alert.Contains("   /   ")&&started){
-   float ty=164;
-   Box(520,ty-15,240,30,back);Text(640,ty,alert,16,boss?Sigil:Accent,1);
+   float ty=boss?164:148;
+   Plate(520,ty-15,240,30,back);Text(640,ty,alert,16,boss?Sigil:Accent,1);
   }
   Abilities();
  }

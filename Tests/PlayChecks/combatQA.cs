@@ -21,7 +21,7 @@ for(int l=0;l<4;l++){
    S("x",a-1.25f);S("y",h);S("life",5);S("safe",0f);S("stun",0f);S("attackDir",-1);S("lockX",a-1.25f);S("freeze",0f);S("parry",defend?.18f:0f);
    Set("wind",.001f);Set("dir",-1);Set("x",a);Set("stun",0f);Set("hp",8);
    if(boss)Call("Duel",g,.008f);else Call("Rival",g,-1.25f,1.25f,.008f);
-   Check((int)G("life")== (defend?5:4)&& (float)G("freeze")>0,"hit or parry "+l+"/"+index);
+   Check((int)G("life")== (defend?5:4)&& (defend?(float)G("freeze")>0:(float)G("stun")>0&&(float)G("freeze")==0),"hit or parry "+l+"/"+index);
    if(defend){Check((int)Read("hp")<8,"no counter");counters++;}
   }
   roster++;

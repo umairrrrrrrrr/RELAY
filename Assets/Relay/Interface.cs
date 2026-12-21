@@ -41,9 +41,50 @@ public partial class NightRun {
  bool Button(float a,float b,float w,string title,bool chosen){
   bool hover=Over(a,b,w,52);
   C fill=hover?paper:chosen?Accent:Hex(0x22283b),fg=hover||chosen?inkUI:paper;
-  Box(a,b,w,52,fill);Text(a+20,b+26,title,18,fg);
+  Plate(a,b,w,52,fill);Text(a+27,b+26,title,18,fg);
   Slash(a+w-31,b+17,12,3,41,fg);Slash(a+w-21,b+26,12,3,139,fg);
   return Tap(a,b,w,52);
+ }
+ Texture2D skyShade,sideShade,cutEdge;
+ Texture2D FadeMask(int w,int h,System.Func<float,float,float> opacity){
+  var mask=new Texture2D(w,h,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear,hideFlags=HideFlags.HideAndDontSave};
+  for(int j=0;j<h;j++)for(int i=0;i<w;i++)mask.SetPixel(i,j,new C(1,1,1,Clamp01(opacity(i/(w-1f),j/(h-1f)))));
+  mask.Apply(false,true);return mask;
+ }
+ void Atmosphere(bool lobby){
+  if(Event.current.type!=EventType.Repaint)return;
+  if(!skyShade)skyShade=FadeMask(2,144,(u,t)=>Max(.98f*Ease((t-.78f)/.143f),.87f*Ease((.19f-t)/.185f)));
+  if(!sideShade)sideShade=FadeMask(256,2,(u,t)=>.96f*Ease((Abs(u-.5f)-.108f)/.148f));
+  GUI.color=Hex(0x050916);
+  GUI.DrawTexture(Area(0,0,1280,720),skyShade);
+  if(lobby)GUI.DrawTexture(Area(0,0,1280,720),sideShade);
+  else if(Front){
+   GUI.DrawTextureWithTexCoords(Area(0,0,820,720),sideShade,new Rect(.04f,0,.37f,1));
+   if(page==Page.Guide||page==Page.Options)Box(0,0,1280,720,Hex(0x050a16,.53f));
+  }
+  GUI.color=C.white;
+ }
+ // The same angled end as the three rooftop lane markings.
+ void Plate(float a,float b,float w,float h,C tint){
+  if(Event.current.type!=EventType.Repaint)return;
+  if(!cutEdge)cutEdge=FadeMask(96,128,(u,t)=>.5f+(t-u)*54);
+  float bevel=Min(w*.23f,h*.36f);
+  Box(a+bevel,b,w-2*bevel,h,tint);
+  GUI.color=tint;
+  GUI.DrawTexture(Area(a+w-bevel,b,bevel,h),cutEdge);
+  GUI.DrawTextureWithTexCoords(Area(a,b,bevel,h),cutEdge,new Rect(1,1,-1,-1));
+  GUI.color=C.white;
+ }
+ void RouteStrip(){
+  Box(497,536,286,2,Hex(0x50586c));
+  for(int i=0;i<4;i++){
+   float px=497+i*95.33f;
+   C color=i==level?Accent:Hex(0x7b8699);
+   if(i<level)Box(px,536,96,2,Accent);
+   Dial(px,537,i==level?15:8,1,color,true);
+   if(i==level)Dial(px,537,7,1,inkUI,true);
+   if(Tap(px-28,526,56,22))Choose(i);
+  }
  }
  void OnGUI(){
   if(!Application.isPlaying||foes==null)return;
@@ -55,7 +96,7 @@ public partial class NightRun {
  }
  void Home(){if(page==Page.Routes){Lobby();return;}
   // Keep the art visible on ultrawide displays and under the transparent fade.
-  Box(-2000,-900,5000,985,Hex(0x080c16,.95f));
+  Atmosphere(false);Box(-2000,-900,5000,985,Hex(0x080c16,.48f));Box(47,84,1182,1,Hex(0xd9eeff,.22f));
   Emblem(47,29,Accent);Text(103,42,"R E L A Y",24,paper);
   for(int i=0;i<4;i++){
    float a=245+i*146;
@@ -93,7 +134,7 @@ public partial class NightRun {
     int n=i+4*row;float a=50+i*126;
     bool equipped=n==wrap||n==weapon||n==kit,sel=n==selected;
     Box(a,h,119,82,sel?Hex(0x353f55):Over(a,h,119,82)?Hex(0x283147):panel);
-    if(sel)Box(a,h+79,119,3,Accent);
+    if(sel){Box(a,h+79,119,3,Accent);Slash(a+9,h+5,4,12,22,Accent);}
     if(row==0){
      for(int k=0;k<3;k++)Slash(a+46+k*11,h+7,7,19,23,fabrics[n]);
     }else{
@@ -114,7 +155,7 @@ public partial class NightRun {
   Text(50,140,"Field manual",43,paper);
   for(int i=0;i<keys.Length;i++){
    float h=194+i*39;
-   Box(50,h-16,128,32,panel);Text(114,h,keys[i],15,Accent,1);Text(195,h,help[i],17,paper,0,false);
+   Plate(50,h-16,128,32,panel);Text(114,h,keys[i],15,Accent,1);Text(195,h,help[i],17,paper,0,false);
   }
   Text(50,594,"S at a standstill near an edge lowers you into a hang.",17,Accent,0,false);
   Text(50,619,"X    Signature power. Hold W + D on the striped wall.",17,mutedText,0,false);
@@ -122,7 +163,7 @@ public partial class NightRun {
   if(Button(303,647,245,hideHints?"T    ALERTS OFF":"T    ALERTS ON",false)){hideHints=!hideHints;SaveProfile();}
  }
  void PauseTools(){
-  Box(28,153,267,396,inkUI);Box(28,153,267,4,Accent);
+  Box(48,153,224,2,Accent);
   Text(49,190,"ABILITIES",26,paper);
   for(int row=0;row<5;row++){
    int i=row<2?row:row-1;bool special=row==2,locked=!special&&tiers[i]==0;
@@ -133,7 +174,7 @@ public partial class NightRun {
    Text(86,h+14,state,15,mutedText);
    Text(274,h,special?"X":binds[i],14,Accent,2);
   }
-  Box(985,153,267,396,inkUI);Box(985,153,267,4,Accent);
+  Box(1005,153,224,2,Accent);
   Text(1006,190,"RUN SETTINGS",26,paper);
   if(Button(1004,223,228,muted?"Sound   OFF":"Sound   ON",false))ToggleAudio();
   if(Button(1004,285,228,steady?"Shake   OFF":"Shake   ON",false)){steady=!steady;SaveProfile();}
@@ -146,7 +187,7 @@ public partial class NightRun {
   if(arena&&won){ArenaResult();return;}
   Box(-2000,-900,5000,2500,Hex(0x050813,.78f));
   if(paused&&!won)PauseTools();
-  Box(319,104,642,512,inkUI);Box(319,104,642,5,Accent);
+  Box(319,104,642,512,Hex(0x080e1b,.59f));Box(319,104,205,2,Accent);Box(756,104,205,2,Accent);
   Text(640,120,won?names[runner]+"   /   Mastery "+Master+"   /   "+mastery[runner]+" XP":arena?"GAUNTLET":practice?"ENDLESS PRACTICE":"CAMPAIGN",14,gold,1);Text(640,157,"0"+(level+1)+"    /    "+route.name.ToUpperInvariant(),19,Accent,1);
   Text(640,202,won?level==3?"Summit reached":"Route clear":"Paused",55,paper,1);
   if(won){Text(640,311,(promoted?trailTitles[Tier].ToUpperInvariant()+"   /   SEAL +100 CR":"CLEAN PASSES   "+CleanCount+" / "+Stations.Length)+(dailyPaid?"     DAILY +75 CR":"")+(pathBonus>0?(pathTaken==1?"    STREET +75":"    SKY +75"):""),15,Accent,1);
