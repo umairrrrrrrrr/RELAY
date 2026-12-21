@@ -15,7 +15,7 @@ RUN
 A/D move. Space jumps. Run into a low crate to vault automatically, or press Space on approach to land on its cyan top. Shutters and striped barriers also support jumps. Jump again from the top to extend a line.
 At a reachable roof edge the runner catches the lip. Hold toward the roof to climb or release the movement keys to hang. Press Space to pull up, S to drop or jump away from the ledge for a wall kick that recharges Air Step. From a standstill at a roof edge, press S to lower into a hang.
 S slides on the ground. In the air it sends you into a drop strike. Keep running forward to carry the landing into a slide. Jump out of a slide with Space.
-Use W + D in the illuminated takeoff zone beyond the last city rooftop. Hold D through the climb, let the runner push off, then jump near the right edge of the moving deck. Alternatively, stay low and jump the two red grids. A missed upper jump can land on the lower path.
+At the illuminated stripe, press Space while moving right to jump onto the cyan ledges. Tap Space again on each landing to reach the moving deck. You can also use W + D in the illuminated takeoff zone beyond the last city rooftop. Hold D through the climb, let the runner push off, then jump near the right edge of the moving deck. Alternatively, stay low and jump the two red grids. A missed upper jump can land on the lower path.
 Each path has a cache. Finish with it for a first-time 75 CR bonus per path per district.
 
 COMBAT

@@ -35,6 +35,11 @@ public partial class NightRun {
    Icon("lock",a+.19f*d,b+.19f*d,d*.24f,mutedText);
   }
  }
+ void AbilityKey(float cx,string key,float w=26){
+  Box(cx-w*.5f,690,w,22,Hex(0x080c18,.96f));
+  Box(cx-w*.5f,690,w,1.6f,Accent);
+  Text(cx,701,key,16,paper,1);
+ }
  void Abilities(){
   for(int i=0;i<4;i++){
    bool active=i==1?barrier>0:i==3&&drive>0;
@@ -47,6 +52,8 @@ public partial class NightRun {
   if(boostTimer>0)Dial(640,657,83,boostTimer/(2.6f+Master*.47f),gold);
   if(ready)Dial(640,657,83+Sin(clock*5)*3,1,Hex(0xffc261,.34f));
   EmblemIcon(640,657,72,runner==0?"flame":runner==1?"shield":"bolt",chargeMeter*.01f,ready?gold:Accent);
+  AbilityKey(498,"Q");AbilityKey(569,"E");AbilityKey(640,"X");
+  AbilityKey(711,"2× SPACE",72);AbilityKey(782,"F");
  }
  void HUD(){
   int alive=0;float first=End;

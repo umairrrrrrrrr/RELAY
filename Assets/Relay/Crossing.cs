@@ -18,7 +18,7 @@ public partial class NightRun {
  void BeforeFork(float dt,int move){
   if(deck==1&&ground){x+=RailX-railLast;y=RailY;}
   railLast=RailX;
-  if(!onWall&&climbInput&&ground&&move>0&&stun<=0&&slide<=0&&dash<=0&&x>=Fork+2&&x<=Fork+5){
+  if(!onWall&&climbInput&&deck==0&&ground&&move>0&&stun<=0&&slide<=0&&dash<=0&&x>=Fork+2&&x<=Fork+5){
    onWall=true;ground=false;dir=1;grace=buffer=hit=0;
    Play(Cue.Jump);Note("WALL RUN");
   }
@@ -33,7 +33,29 @@ public partial class NightRun {
    onWall=false;vy=move<=0?1:3.8f;buffer=0;Play(Cue.Jump,.4f);Burst(x,y,7,Accent);
   }
  }
+ // The wall-run ribs are scenery. Render and collide with the same three ledges.
+ const float StepWidth=2.74f;
+ float StepCenter(int id)=>Fork+3.14f+(id-3)*2.82f;
+ float DeckTop(int id)=>id==1?RailY:BaseY+(id==2?4.48f:id==3?1.12f:id==4?1.96f:3.22f);
+ bool AimClimb(int move){
+  float a=x-Fork;
+  if(move<0||a<-.95f||a>10.32f||launch>0||arena)return false;
+  int next;
+  if(deck>=3)next=deck+1;
+  else if(a<=5.2f&&y<BaseY+.1f)next=a<=2.65f?3:4;
+  else return false;
+  // Aim inside the moving deck's full travel range. Keep reverse input free to cancel.
+  float goal=next==6?Fork+12.75f:StepCenter(next)+.12f;
+  float rise=(next==6?BaseY+4.69f:DeckTop(next))-y;
+  if(rise<=0||rise>2.04f||goal<=x)return false;
+  aimX=goal;hopOrigin=x;
+  flight=flightDuration=Clamp((goal-x)/Speed,.54f,.70f);
+  vy=rise/flight+12*flight+.14f;
+  return true;
+ }
  int DeckAt(float px){
+  if(px>Fork+1.7f&&px<Fork+10.3f)
+   for(int id=3;id<=5;id++)if(Abs(px-StepCenter(id))<=StepWidth*.5f)return id;
   if(Abs(px-RailX)<3.02f)return 1;
   return px>=Fork+20&&px<=Fork+25?2:0;
  }
@@ -41,9 +63,9 @@ public partial class NightRun {
   if(onWall||death>0)return;
   float a=x-Fork;
   int surface=DeckAt(x);
-  float top=surface==1?RailY:BaseY+4.48f;
+  float top=DeckTop(surface);
   if(surface!=0&&vy<=0&&oldY>=top-.046f&&y<=top+.002f){
-   if(!ground){land=.21f;Play(Cue.Land,.5f);Burst(x,top,6,Accent);}
+   if(!ground){flight=0;grace=.11f;stepped=false;land=.21f;Play(Cue.Land,.5f);Burst(x,top,6,Accent);}
    y=top;ground=true;deck=surface;vy=0;dive=false;
   }else deck=0;
   if(a<0||a>28)return;
@@ -103,15 +125,23 @@ public partial class NightRun {
   if(R<Fork)return;
   float a=Fork,h=BaseY;
   if(L<a+26){
-   // Sloped guide ribs and a continuous takeoff stripe.
    for(int i=0;i<16;i++){
     float p=a+2+i*.5f,z=h+i*.288f;
-    Rect(p,h,.48f,z-h+2.55f,Hex(0x132032,.86f));
-    Rect(p,z,.45f,.084f,Accent);
-    if(i%3==0){
-     Line(new(p,z+.6f),new(p+.34f,z+.8f),.066f,Accent);
-     Line(new(p+.34f,z+.8f),new(p,z+1),.066f,Accent);
+    Rect(p,h,.48f,z-h+2.55f,Hex(0x132032,.65f));
+    if(i%5==0){
+     Line(new(p,z+1.28f),new(p+.28f,z+1.48f),.054f,Accent);
+     Line(new(p+.28f,z+1.48f),new(p,z+1.68f),.054f,Accent);
     }
+   }
+   for(int id=3;id<=5;id++){
+    float lipX=StepCenter(id)-StepWidth*.5f,top=DeckTop(id);
+    Rect(lipX,top-.24f,StepWidth,.24f,deep);
+    Rect(lipX,top-.065f,StepWidth,.065f,ice);
+    for(int k=0;k<3;k++){
+     float p=lipX+.08f+k*.19f;
+     Line(new(p,top-.21f),new(p+.105f,top-.106f),.035f,Accent);
+    }
+    Rect(lipX+StepWidth-.35f,top-.17f,.24f,.038f,Accent);
    }
    Rect(a+2,h,3,.09f,Accent);
    for(int j=0;j<2;j++){
