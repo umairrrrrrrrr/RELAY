@@ -76,15 +76,19 @@ public partial class NightRun {
    }else if(level==1){
     float z=h+Scan(i);
     foreach(int s in new[]{-1,1}){
-     float p=a+s*.79f;Rect(p-.04f,h,.08f,2.54f,Hex(0x243452));
+     float p=a+s*.79f;Rect(p-.069f,h,.138f,2.54f,Hex(0x10162a));Rect(p-.026f,h+.14f,.04f,2.18f,Hex(0x537094));
+     Rect(p-.12f,h,.24f,.16f,black);Rect(p-.075f,h+.035f,.15f,.04f,ice);
      Rect(p-.09f,z-.12f,.18f,.24f,deep);Oval(new(p,z),.067f,.067f,ice);
     }
     Rect(a-.88f,h+ScanTop-.14f,1.76f,.14f,deep);
     Rect(a-.88f,h+ScanTop-.06f,1.76f,.06f,ice);
+    Glow(a,z,1.24f,.32f,Hex(0xff167e,.68f));
+    Rect(a-.8f,z-.12f,1.6f,.24f,Hex(0x290d2d,.71f));
     Rect(a-.8f,z-.11f,1.6f,.22f,Hex(0xff209e,.37f));
     Rect(a-.8f,z-.036f,1.6f,.072f,Hex(0xffb6de));
    }else if(level==2){
     float t=Heat(i);Rect(a-.9f,h,1.8f,1.45f,Hex(0x280d1b,.58f));Rect(a-.86f,h-.16f,1.72f,.21f,black);
+    Glow(a,h+.22f,1.56f,1.23f,Hex(0xff6616,t<1.16f?.62f:.09f));
     for(int j=0;j<9;j++){
      float p=a-.76f+j*.18f;
      Rect(p,h-.09f,.11f,.15f,t<1.16f?gold:t>1.85f?red:ice);
@@ -117,13 +121,28 @@ public partial class NightRun {
     float p=L+Repeat(Hash(j)*21+clock*.32f-cam*.32f,R-L);
     Rect(p,b+.35f-Hash(j+81)*2.8f,.08f+Hash(j+94)*.87f,.026f,j%5==0?Hex(0xff5fa3,.66f):Hex(0x67edff,.55f));
    }
+   Harbor(L,R,b);
    for(int k=-1;k<=1;k++){
     float p=cam+5+k*15-Repeat(cam*.33f,15);
-    Rect(p,b+.37f,.23f,4.1f,deep);
-    Line(new(p,b+4.44f),new(p+3.1f,b+3.3f),.18f,deep);
-    Rect(p+1,b+2.69f,.025f,1.34f,deep);Rect(p+2.5f,b+2.69f,.025f,.81f,deep);
-    Rect(p+.78f,b+1.73f,2,.96f,Hex(0x221c47));
-    for(int j=0;j<5;j++)Rect(p+1+j*.31f,b+1.9f,.14f,.57f,Hex(0xfc56ac));
+    Color steel=Hex(0x24365a);
+    float jib=b+3.65f;
+    Rect(p-.18f,b+.28f,.31f,3.43f,steel);
+    Line(new(p-.88f,jib),new(p+3.4f,jib),.11f,steel);
+    Line(new(p-.72f,jib),new(p,jib+.81f),.04f,steel);
+    Line(new(p,jib+.81f),new(p+3.26f,jib),.046f,steel);
+    Rect(p-.04f,jib,.075f,.87f,steel);
+    Rect(p-.74f,jib-.28f,.6f,.28f,steel);
+    Rect(p-.61f,jib-.18f,.28f,.095f,Hex(0x7da8c0));
+    Glow(p,jib+.86f,.37f,.34f,Hex(0xf86bae,.41f));
+    Rect(p-.045f,jib+.82f,.09f,.09f,Hex(0xff8faf));
+    float lift=.37f+.42f*(1+Sin(clock*.65f));
+    float hook=p+1.98f+.46f*Sin(clock*.39f);
+    for(int d=-1;d<=1;d+=2){
+     Rect(hook+d*.065f,jib-lift,.017f,lift,steel);
+     Line(new(hook,jib-lift),new(hook+d*.52f,jib-lift-.39f),.021f,steel);
+    }
+    Rect(hook-.56f,jib-lift-.84f,1.12f,.46f,steel);
+    for(int j=0;j<6;j++)Rect(hook-.46f+j*.16f,jib-lift-.8f,.093f,.36f,Hex(0x354971));
    }
   }else if(level==2){
    for(int j=0;j<4;j++){
@@ -135,13 +154,15 @@ public partial class NightRun {
     Rect(p,b+2.4f,7,.035f,Hex(0xff9a4c));
     Grad(p+.21f,b-3,.92f,4.65f,Hex(0xe55525),Hex(0x912929));
     Rect(p-.07f,b+1.65f,1.5f,.22f,deep);
+    Pour(p,b,j-FloorToInt(cam*.38f/7));
    }
   }else if(level==3){
    for(int k=0;k<2;k++){
-    float z=b+3.1f+k*.18f;
+    float z=b+3.92f+k*.18f;
     Line(new(L,z+.36f),new(R,z-.36f),.025f,deep);
    }
-   float p=L+Repeat(clock*.91f-cam*.26f,R-L+4)-2,z0=b+3.1f-.72f*((p-L)/(R-L)-.5f);
+   float p=L+Repeat(clock*.91f-cam*.26f,R-L+4)-2,z0=b+3.92f-.72f*((p-L)/(R-L)-.5f);
+   Glow(p,z0-.81f,1.49f,.92f,Hex(0xffbd7a,.25f));
    Rect(p,z0-.47f,.05f,.61f,deep);Rect(p-.71f,z0-1.23f,1.42f,.83f,Hex(0x933948));
    for(int j=0;j<3;j++)Rect(p-.6f+j*.42f,z0-.92f,.36f,.4f,Hex(0xffdc97));
    Rect(p-.8f,z0-.44f,1.6f,.09f,deep);

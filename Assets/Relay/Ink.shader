@@ -1,4 +1,11 @@
 Shader "Relay/Ink" {
+ Properties {
+  [NoScaleOffset] _Wall("Weathered concrete",2D)="gray"{}
+  [NoScaleOffset] _Steel("Metal plate",2D)="gray"{}
+  [NoScaleOffset] _Rust("Oxidized steel",2D)="gray"{}
+  [NoScaleOffset] _Door("Shutter",2D)="gray"{}
+  [NoScaleOffset] _Haze("Atmosphere",2D)="gray"{}
+ }
  SubShader {
   Tags {"Queue"="Transparent" "RenderType"="Transparent"}
   Pass {
@@ -9,7 +16,8 @@ Shader "Relay/Ink" {
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
    struct V {float4 pos:SV_POSITION; half4 color:COLOR; float3 n:TEXCOORD0; float2 uv:TEXCOORD1;};
-   float4 _Edge;
+   float4 _Edge,_District;
+   TEXTURE2D(_Haze); SAMPLER(sampler_Haze);
    TEXTURE2D(_Wall); SAMPLER(sampler_Wall);
    TEXTURE2D(_Door); SAMPLER(sampler_Door);
    TEXTURE2D(_Steel); SAMPLER(sampler_Steel);
@@ -19,7 +27,16 @@ Shader "Relay/Ink" {
    }
    half4 frag(V i):SV_Target{
     half4 col=i.color;
-    if(i.n.z>9){
+    if(i.n.z>17){
+      half falloff=saturate(1-dot(i.n.xy,i.n.xy));
+      col.a*=falloff*falloff*falloff;
+    }else if(i.n.z>15){
+      float2 p=i.uv-float2(_District.x*.928,_District.y);
+      float2 st=p*float2(.047,.184)+float2(_District.z*.009,_District.w*.209);
+      float mist=SAMPLE_TEXTURE2D(_Haze,sampler_Haze,st).r;
+      float wisps=SAMPLE_TEXTURE2D(_Haze,sampler_Haze,st*2.36+float2(_District.z*.007,0)).r;
+      col.a*=smoothstep(.39,.72,.72*mist+.28*wisps);
+    }else if(i.n.z>9){
       float2 uv=i.uv;
       half3 albedo;
       if(i.n.z<10.5)albedo=SAMPLE_TEXTURE2D(_Wall,sampler_Wall,uv*.29).rgb;
@@ -29,7 +46,12 @@ Shader "Relay/Ink" {
       #ifndef UNITY_COLORSPACE_GAMMA
       albedo=LinearToSRGB(albedo);
       #endif
-      col.rgb=saturate(col.rgb*(.23+1.38*albedo));
+      // Coarse stains and fine grit break up repeated sections of the same panel.
+      float2 detail=SAMPLE_TEXTURE2D(_Haze,sampler_Haze,uv*float2(.32,.51)).rg;
+      half luma=dot(albedo,half3(.24,.68,.08));
+      half exposure=.34+1.42*luma+.30*(detail.r-.5)+.10*(detail.g-.5);
+      half spec=smoothstep(.54,.88,luma+detail.r*.14);
+      col.rgb=saturate(col.rgb*exposure+spec*_Edge.rgb*.13);
     }else if(dot(i.n,i.n)>.05){
      float3 n=normalize(i.n);
      float edge=pow(1-saturate(-n.z),2.8);

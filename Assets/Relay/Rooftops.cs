@@ -42,6 +42,7 @@ public partial class NightRun {
   lens.orthographicSize=half;
   lens.transform.position=new Vector3(cam+(steady?0:shake*Sin(clock*106)),camY+(steady?0:shake*Cos(clock*81)),-10);
   float b=camY-1.65f,L=cam-w,R=cam+w;
+  mat.SetVector(DistrictID,new Vector4(cam,b,clock,level));
   Sky(L,w,b);
   for(int i=0;i<43;i++){
    float a=L+Repeat(Hash(i)*24-clock*.033f-cam*.08f,24)-2,h=b+1.8f+Hash(i+33)*4.8f;
@@ -81,10 +82,10 @@ public partial class NightRun {
     float t=j/26f,u=(j+1)/26f;
     for(int n=0;n<2;n++)Line(new(a+13*t,4.3f-(5+n)*t*(1-t)),new(a+13*u,4.3f-(5+n)*u*(1-u)),.019f,c);
    }
-   Rect(a,1,13,.18f,c);Rect(a,1.29f,13,.04f,c);
-   for(int j=0;j<13;j++)Line(new(a+j,1),new(a+j+1,.68f),.06f,c);
+   // Track and bridge are drawn together in Commuter.
   }
-  Grad(L,b-4,2*w,6.7f,Palette(0xff6857,0x2284ae,0xfa4827,0x86ccf7,.96f),Palette(0xffb778,0x597fd1,0xff7722,0xccffff,0));
+  if(level==0)Commuter(L,R,b);
+  Grad(L,b-4,2*w,6.7f,Palette(0xff6857,0x2284ae,0xfa4827,0x86ccf7,.54f),Palette(0xffb778,0x597fd1,0xff7722,0xccffff,0));
   if(level==0)for(int j=0;j<9;j++){
    float a=cam+Repeat(9+Hash(j)*3-clock*.52f,24)-15,h=b+3.7f+Hash(j+12)*1.35f;
    for(int i=-1;i<=1;i+=2)Line(new(a,h),new(a+i*.105f,h+.05f*Sin(clock*6+j)),.031f,deep,0);
@@ -100,12 +101,13 @@ public partial class NightRun {
      Rect(a,h,.05f,.81f,rail);Rect(a,h+.78f,Min(2,r.b-a),.045f,rail);Rect(a,h+.4f,Min(2,r.b-a),.027f,rail);
     }
    }
-   Rect(r.a,h-12,d,12,black);Skin(r.a,h-.52f,d,.50f,0,Hex(0x696575));Rect(r.a,h-.035f,d,.035f,Accent);
+   Rect(r.a,h-12,d,12,black);Skin(r.a,h-.52f,d,.50f,0,Palette(0x493744,0x263a58,0x422638,0x627991));Rect(r.a,h-.035f,d,.035f,Accent);
    for(float a=r.a+.28f;a<r.b-.35f;a+=1.36f){
     if(a<L-2||a>R)continue;
     float len=Min(1.17f,r.b-a-.12f);
-    Skin(a,h-5,len,4.54f,0,Hex(0x373246));Rect(a,h-1.28f,len,.6f,black);
-    for(int q=0;q<5;q++)Rect(a,h-.74f-q*.1f,len,.026f,Hex(0x312039));
+    StreetFinish(a,h,len);
+    Skin(a,h-5,len,4.54f,level==2?3:0,Palette(0x573749,0x28385a,0x6e3c3a,0x465b76));Rect(a,h-1.28f,len,.6f,black);
+    for(int q=0;q<5;q++)Rect(a,h-.74f-q*.1f,len,.026f,Palette(0x4f3044,0x182a47,0x512539,0x354964));
     Rect(a,h-1.59f,len,.06f,black);Rect(a,h-2.22f,len,.46f,black);
     if(Hash((int)a)>.56f)Rect(a+.06f,h-1.9f,len*.45f,.046f,red);
    }

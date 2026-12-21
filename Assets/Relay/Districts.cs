@@ -9,8 +9,8 @@ public partial class NightRun {
  C Accent=>Palette(0xffb279,0x63e8ff,0xff7754,0xb9ffdc);
  void Sky(float L,float w,float b){
   C horizon=Palette(0xff9567,0x317ca4,0xf85a28,0x80bbd7);
-  C mid=Palette(0xffbc78,0x334580,0xc33d34,0x627eb9);
-  C top=Palette(0xbf546e,0x101932,0x401e32,0x1a3255);
+  C mid=Palette(0xffb97b,0x34377d,0xa2333b,0x416ea0);
+  C top=Palette(0x8e446e,0x080d2a,0x230e25,0x102446);
   Grad(L,b-9,w*2,9,Hex(0x592843),horizon);
   Grad(L,b,w*2,2.6f,horizon,mid);
   Grad(L,b+2.6f,w*2,2.6f,mid,top);
@@ -29,13 +29,9 @@ public partial class NightRun {
   float r=Front?1.43f:level==1?.68f:1.13f;
   for(int i=8;i>0;i--)Oval(s,r+i*.17f,r+i*.17f,Palette(0xffbb58,0x81cfff,0xea441a,0xbcefff,.048f),56);
   Oval(s,r,r,Palette(0xfff2ba,0xe0faff,0xff9547,0xe7ffff),80);
+  CloudBank(L,w,b,s);
   if(level==1)for(int i=0;i<9;i++)Oval(s+new V(Sin(i*3)*r*.65f,Cos(i*47)*r*.51f),.05f+i*.009f,.07f,Hex(0x9acfec,.32f));
-  if(level==3)for(int layer=0;layer<2;layer++)for(int i=-5;i<7;i++){
-   float a=cam+i*4-Repeat(cam*.09f,4),h=b+1.55f+Hash(i+layer)*2.3f-layer;
-   C c=layer==0?Hex(0x496497):Hex(0x374f78);
-   Quad(new(a-4,b-1),new(a+4,b-1),new(a,h),new(a,h),c,c);
-   Quad(new(a-1,h-(h-b+1)*.25f),new(a+.35f,h-.84f),new(a,h),new(a,h),Hex(0xbddeeb),C.white);
-  }
+  if(level==3)AlpineRange(L,L+w*2,b);
  }
  void Machines(float L,float R,float b){
   if(level==0)return;
@@ -49,6 +45,7 @@ public partial class NightRun {
      Rect(a+.09f,h-.2f-j*.25f,1.25f,.038f,Hex(0x375485));
      if(j%3!=0)Rect(a+.17f+Hash(j)*.56f,h-.2f-j*.25f,.35f,.035f,Hex(0x68dffb));
     }
+    Glow(a+1.46f,h-1.44f,.66f,2.53f,Hex(0xf03cba,.43f));
     Rect(a+1.43f,h-3,.056f,3,Hex(0xfe52ac));Rect(a+.53f,h,.04f,.87f,c);
     Oval(new(a+.55f,h+.87f),.053f,.053f,red);
    }else if(level==2){
@@ -89,7 +86,7 @@ public partial class NightRun {
   foreach(float a in route.coils){
    float h=Floor(a);
    Grad(a-.83f,h,1.66f,.76f,Hex(0xff2337,.67f),Hex(0xea3245,0));
-   Rect(a-.81f,h,1.62f,.134f,black);
+   Rect(a-.81f,h,1.62f,.134f,black);Glow(a,h+.26f,1.24f,.52f,Hex(0xff2614,.44f));
    for(int i=0;i<9;i++){
     float p=a-.77f+i*.189f;
     Line(new(p,h+.09f),new(p,h+.37f),.126f,red,.028f);
@@ -100,10 +97,12 @@ public partial class NightRun {
    float a=route.screens[i],h=Floor(a);
    Rect(a-2.75f,h-.09f,2.18f,.09f,ice);
    if(passed[i])continue;
+   Glow(a,h+1.95f,1.32f,3.26f,Hex(0xd155ff,.36f));
    Rect(a-.3f,h,.6f,3.7f,Hex(0xb735ff,.38f));
    Rect(a-.28f,h,.045f,3.7f,Hex(0xf78dff));Rect(a+.25f,h,.045f,3.7f,Hex(0xf78dff));
    for(int j=0;j<14;j++)Rect(a-.25f,h+Repeat(j*.26f+clock,3.7f),.5f,.04f,Hex(0xffe4ff,.61f));
    Rect(a-CapHalf,h+3.7f,2*CapHalf,.14f,black);
+   for(int j=-2;j<=2;j++)Rect(a+j*.21f-.06f,h+3.73f,.12f,.04f,Hex(0xf19bff));
    Rect(a-CapHalf,h+PhaseTop-.06f,2*CapHalf,.06f,ice);
    for(int side=-1;side<=1;side+=2){
     float lip=a+side*ShelfOffset-ShelfHalf;

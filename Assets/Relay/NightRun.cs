@@ -44,12 +44,13 @@ public partial class NightRun : MonoBehaviour {
   mat.SetTexture("_Door",Resources.Load<Texture2D>("Finish/painted_metal_shutter"));
   mat.SetTexture("_Steel",Resources.Load<Texture2D>("Finish/metal_plate_02"));
   mat.SetTexture("_Rust",Resources.Load<Texture2D>("Finish/rusty_metal_02"));
+  BakeAtmosphere();
   GetComponent<MeshFilter>().sharedMesh=mesh; GetComponent<MeshRenderer>().sharedMaterial=mat;
   if(Application.isPlaying){sound=GetComponent<AudioSource>();MakeAudio();LoadExtras();LoadProfile();LoadPerformers();page=Page.Routes;}
   ResetRun();Paint();
  }
  void Release(Object o){if(!o)return;if(Application.isPlaying)Destroy(o);else DestroyImmediate(o);}
- void OnDisable(){Release(gauges);Release(skyShade);Release(sideShade);Release(cutEdge);ReleaseCast();StopAudio();Release(mesh);Release(mat);if(clips!=null)foreach(var c in clips)Release(c);clips=null;}
+ void OnDisable(){Release(skyNoise);Release(gauges);Release(skyShade);Release(sideShade);Release(cutEdge);ReleaseCast();StopAudio();Release(mesh);Release(mat);if(clips!=null)foreach(var c in clips)Release(c);clips=null;}
  void ResetRun(){
   savedByKit=false;chargeMeter=boostTimer=0;pathTaken=pathBonus=0;StartTrials();banked=0;expired=false;bank=StartBank;bankFlash=0;wounds=counters=completed=bonus=0;record=false;recordScore=PlayerPrefs.GetInt(ScoreKey);
   best=PlayerPrefs.GetFloat(RecordKey(level));sparks.Clear();

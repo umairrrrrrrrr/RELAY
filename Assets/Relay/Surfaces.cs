@@ -127,21 +127,30 @@ public partial class NightRun {
   Skin(a-.545f,h+.075f,1.09f,.775f,2,Hex(0x8c9dae));
   for(int s=-1;s<=1;s+=2){
    Rect(a+s*.47f-.048f,h+.04f,.096f,.79f,Hex(0x283449));
-   Line(new(a+s*.39f,h+.14f),new(a-s*.39f,h+.75f),.071f,deep);
+
    Bolt(a+s*.47f,h+.75f);Bolt(a+s*.47f,h+.15f);
   }
+  TrimCase(a,h);
   Rect(a-.16f,h+.35f,.32f,.19f,black);
   for(int i=0;i<3;i++)Rect(a-.1f+i*.08f,h+.39f,.044f,.096f,ice);
   Rect(a-.6f,h+.84f,1.2f,.07f,ice);Grad(a-.55f,h+.91f,1.1f,.18f,Hex(0x65f6ea,.19f),Hex(0x65f6ea,0));
  }
  void Shutter(float a,float h){
+  for(int k=-1;k<=1;k+=2){
+   Rect(a+k*.72f-.058f,h,.116f,.89f,Hex(0x282534,.71f));
+   Rect(a+k*.72f-.11f,h,.22f,.087f,black);
+  }
   Rect(a-.86f,h+.87f,1.72f,Hatch-.87f,black);
-  Skin(a-.79f,h+.96f,1.58f,.85f,1,Hex(0xa0877d));
+  Skin(a-.79f,h+.96f,1.58f,.85f,1,Palette(0xdf9863,0x4691bb,0xd16139,0xb0cedf));
+  Grad(a-.78f,h+.96f,1.56f,.85f,Hex(0x0c1221,.82f),Hex(0x131b25,.13f));
+  for(int j=-3;j<=3;j++)Rect(a-.66f,h+1.35f+j*.105f,1.32f,.017f,Hex(0x0a0f1d,.56f));
+  Glow(a,h+.86f,1.34f,.28f,Hex(0xff3b29,.52f));
   for(int s=-1;s<=1;s+=2){
    Rect(a+s*.71f-.067f,h+.94f,.134f,.86f,deep);
    Bolt(a+s*.71f,h+1.65f);Bolt(a+s*.71f,h+1.08f);
    for(int j=0;j<2;j++)Line(new(a+s*.24f,h+1.49f+j*.18f),new(a,h+1.28f+j*.18f),.063f,gold);
   }
+  for(int j=-1;j<=1;j++)Rect(a+j*.52f-.075f,h+.954f,.15f,.042f,red);
   Rect(a-.86f,h+.87f,1.72f,.07f,red);
   Rect(a-.86f,h+Hatch-.06f,1.72f,.06f,ice);
  }

@@ -16,6 +16,12 @@ Move with A / D, jump with Space, slide with S and hold toward a ledge to climb.
 
 [Full controls and rewards](Docs/Controls.txt) · [Credits and licenses](ThirdPartyNotices.txt) · [Play checks](Tests/PlayChecks)
 
+## Across the districts
+
+![The four districts during gameplay](Media/Districts.jpg)
+
+Follow the elevated train at sunset in Cinder Line, cross the working harbor in Night Current, dodge the vents below the molten metal chutes in Blast Furnace and climb into the snowy peaks of White Silence. Cyan edges mark landing surfaces across all four districts.
+
 ## Run the current source
 
 1. Clone this repository and add its root folder in Unity Hub.
