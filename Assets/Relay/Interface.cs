@@ -6,10 +6,10 @@ public partial class NightRun {
  GUIStyle type;
  float scale,ox,oy;
  static readonly C paper=Hex(0xf4f6fb),mutedText=Hex(0xb3bdd2),panel=Hex(0x13182a),inkUI=Hex(0x090d18);
- static readonly string[] tabs={"ROUTES","SHOP","CONTROLS"};
+ static readonly string[] tabs={"HOME","SHOP","SKILLS","CONTROLS"};
  static readonly string[] grade={"INTRO","NORMAL","HARD","EXPERT"};
- static readonly string[] keys={"A    D","SPACE","S","S   +   SPACE","J","K","SHIFT","R    /    ESC"};
- static readonly string[] help={"Run left or right. Vault cyan crates at speed.","Jump gaps and electric coils.","Slide on foot or drop strike from the air.","Jump out of a slide after a shutter.","Chain three strikes or kick while airborne.","Parry just before the yellow bar fills.","Dash through enemies and purple walls.","Retry the route or pause."};
+ static readonly string[] keys={"A    D","SPACE","S","S   +   SPACE","J","K","SHIFT","R    /    ESC","LEDGES","WALL KICK"};
+ static readonly string[] help={"Move. Hold W + D at marked walls to run up.","Jump onto cyan tops. Jump again to launch.","Slide on foot or drop strike from the air.","Jump out of a slide after a shutter.","Chain three strikes or kick while airborne.","Parry just before the yellow bar fills.","Dash through enemies and purple walls.","Retry the route or pause.","Hold forward to climb. Release to hang. S drops.","From a hang, jump away from the wall."};
  Rect Area(float a,float b,float w,float h)=>new(Round(ox+a*scale),Round(oy+b*scale),Ceil(w*scale),Ceil(h*scale));
  void Box(float a,float b,float w,float h,C c){
   if(Event.current.type!=EventType.Repaint||w<=0)return;
@@ -18,7 +18,7 @@ public partial class NightRun {
  void Text(float a,float b,string s,int size,C c,int align=0,bool bold=true){
   if(Event.current.type!=EventType.Repaint)return;
   type.fontSize=Max(6,RoundToInt(size*scale));type.normal.textColor=c;
-  type.fontStyle=bold?FontStyle.Bold:FontStyle.Normal;
+  type.font=bold&&size>=20?display:bodyFont;type.fontStyle=FontStyle.Normal;
   type.alignment=align==0?TextAnchor.MiddleLeft:align==1?TextAnchor.MiddleCenter:TextAnchor.MiddleRight;
   GUI.Label(Area(a-align*540,b-size*.85f,1080,size*1.7f),s,type);
  }
@@ -51,138 +51,118 @@ public partial class NightRun {
   scale=Min(Screen.width/1280f,Screen.height/720f);
   if(scale<.01f)return;
   ox=(Screen.width-1280*scale)*.5f;oy=(Screen.height-720*scale)*.5f;
-  if(Front)Home();else if(paused||won)Summary();else HUD();
+  if(quitting){QuitUI();return;}if(Front)Home();else if(arrival>0)ExitUI();else if(paused||won)Summary();else HUD();
  }
- void Home(){
+ void Home(){if(page==Page.Routes){Lobby();return;}
   // Keep the art visible on ultrawide displays and under the transparent fade.
   Box(-2000,-900,5000,985,Hex(0x080c16,.95f));
   Emblem(47,29,Accent);Text(103,42,"R E L A Y",24,paper);
-  for(int i=0;i<3;i++){
-   float a=276+i*153;
-   bool active=(int)page==(i==2?3:i);
+  for(int i=0;i<4;i++){
+   float a=245+i*146;
+   bool active=(int)page==(i==2?4:i);
    Text(a+70,43,tabs[i],18,active?Accent:Over(a,0,140,85)?paper:mutedText,1);
    if(active)Box(a+15,81,110,4,Accent);
-   if(Tap(a,0,140,85)){Show(i==2?Page.Guide:(Page)i);return;}
+   if(Tap(a,0,140,85)){Show(i==2?Page.Skills:(Page)i);return;}
   }
-  Text(951,42,muted?"B    SOUND OFF":"B    SOUND ON",15,muted?mutedText:paper,1);
+  Icon(muted?"volume-x":"volume-2",847,31,22,mutedText);Text(951,42,muted?"B    SOUND OFF":"B    SOUND ON",15,muted?mutedText:paper,1);
   if(Tap(866,12,170,60))ToggleAudio();
   Pip(1109,42,gold);Text(1229,42,credits+" CR",22,gold,2);
-  if(page==Page.Routes)RoutesUI();else if(page==Page.Shop)ShopUI();else GuideUI();
-  if(page!=Page.Routes){
+  if(page==Page.Options){SettingsUI();return;}if(page==Page.Shop)ShopUI();else if(page==Page.Skills){SkillsUI();return;}else GuideUI();
+  if(page==Page.Guide){Mixer();return;}
+  if(page==Page.Shop){
    Text(941,623,page==Page.Shop?gear[selected].ToUpperInvariant():"CINDER DIVISION",26,paper,1);
    Text(941,659,page==Page.Shop?"LIVE PREVIEW":"RUNNER   /   01",15,Accent,1);
   }
  }
- void RoutesUI(){
-  Text(51,131,"CAMPAIGN    /    01   —   04",16,Accent);
-  Text(47,181,"Select a route",48,paper);
-  for(int i=0;i<4;i++){
-   var item=routes[i];float t=230+i*78;bool sel=i==level;
-   bool hover=Over(50,t,498,68);C fg=sel?inkUI:paper;
-   Box(50,t,498,68,sel?Accent:hover?Hex(0x30374b):panel);
-   if(!sel)Box(50,t,3,68,Hex(0x343b50));
-   Text(70,t+34,"0"+(i+1),23,sel?inkUI:mutedText);
-   Text(129,t+23,item.name,23,fg);
-   Text(130,t+48,item.district.ToUpperInvariant(),14,sel?Hex(0x303543):mutedText);
-   Text(521,t+24,grade[i],14,fg,2);
-   for(int j=0;j<4;j++)Box(453+j*18,t+44,14,5,i>=j?fg:sel?Hex(0x111122,.25f):Hex(0x444959));
-   if(Tap(50,t,498,68))Choose(i);
+ void Goals(float a,float b,int mask){
+  for(int i=0;i<3;i++){
+   bool done=(mask&(1<<i))!=0;
+   string title=i==0?"All signals":i==1?(level+1)+(level==0?" counter":" counters"):"No damage";
+   float px=a+i*178;
+   Icon(done?"circle-check":i==0?"diamond":i==1?"swords":"heart",px,b-9,18,done?gold:mutedText);
+   Text(px+25,b,title,15,done?gold:paper);
   }
-  if(Button(50,572,498,"START ROUTE      /      ENTER",true)){Show(Page.Run);return;}
-  Text(51,664,"A / D    Select         TAB    Shop         H    Controls",17,mutedText);
-  Box(669,568,564,123,Hex(0x090d18,.95f));Box(669,568,4,123,Accent);
-  Text(699,594,End+" M     /     "+guards.Length+" GUARDS     /     TARGET  "+route.target+" S",16,Accent);
-  Text(699,628,route.lesson,17,paper,0,false);
-  Text(699,661,best>0?"BEST    "+best.ToString("F2")+" s":"NO TIME SET",16,mutedText);
-  int stars=PlayerPrefs.GetInt(Key+"Stars"+level);
-  for(int i=0;i<3;i++)Pip(1134+i*28,661,stars>i?gold:Hex(0x4e5569));
  }
  void ShopUI(){
-  Text(51,125,"RUNNER GEAR    /    SHOP",16,Accent);Text(48,168,"Loadout",44,paper);
-  for(int row=0;row<2;row++){
-   float h=234+row*147;
-   Text(51,h-19,row==0?"SCARF & CUFFS":"COMBAT GEAR",15,mutedText);
+  Text(50,125,"Loadout",38,paper);
+  Text(546,126,"EQUIP ONE PER ROW",15,Accent,2);
+  for(int row=0;row<3;row++){
+   float h=190+row*115;
+   Text(51,h-17,row==0?"ACCENTS":row==1?"COMBAT GEAR":"RUNNER MODULE",15,mutedText);
    for(int i=0;i<4;i++){
     int n=i+4*row;float a=50+i*126;
-    bool equipped=n==wrap||n==weapon,sel=n==selected;
-    Box(a,h,119,104,sel?Hex(0x333c53):Over(a,h,119,104)?Hex(0x252c40):panel);
-    if(sel)Box(a,h+101,119,3,Accent);
+    bool equipped=n==wrap||n==weapon||n==kit,sel=n==selected;
+    Box(a,h,119,82,sel?Hex(0x353f55):Over(a,h,119,82)?Hex(0x283147):panel);
+    if(sel)Box(a,h+79,119,3,Accent);
     if(row==0){
-     Slash(a+33,h+27,43,8,-13,fabrics[n]);Slash(a+45,h+37,39,5,-13,fabrics[n]);
-    }else if(n==4||n==7){
-     for(int q=0;q<4;q++)Box(a+41+q*10,h+14+Abs(2-q)*2,8,15, n==7?Fabric:paper);
-     Box(a+44,h+31,32,6,n==7?Fabric:paper);
+     for(int k=0;k<3;k++)Slash(a+46+k*11,h+7,7,19,23,fabrics[n]);
     }else{
-     Slash(a+40,h+34,44,6,-33,Fabric);Slash(a+40,h+34,11,6,-33,mutedText);
-     if(n==6)Slash(a+43,h+11,44,6,33,paper);
+     string glyph=n==4?"swords":n==5?"zap":n==6?"chevrons-up":n==7?"waves":n==8?"circle-dot":n==9?"bolt":n==10?"footprints":"shield";
+     Icon(glyph,a+47,h+5,24,sel?Accent:paper);
     }
-    Text(a+59,h+58,gear[n],16,paper,1);
-    Text(a+59,h+83,equipped?"EQUIPPED":Own(n)?"OWNED":prices[n]+" CR",14,equipped?ice:Own(n)?mutedText:gold,1);
-    if(Tap(a,h,119,104)){selected=n;toastTime=0;}
+    Text(a+59,h+43,gear[n],16,paper,1);
+    Text(a+59,h+65,equipped?"EQUIPPED":Own(n)?"OWNED":prices[n]+" CR",13,equipped?ice:Own(n)?mutedText:gold,1);
+    if(Tap(a,h,119,82)){selected=n;toastTime=0;}
    }
   }
-  Text(50,521,descriptions[selected],18,paper,0,false);
-  bool equippedNow=selected==wrap||selected==weapon;
-  if(Button(50,559,498,equippedNow?"EQUIPPED":Own(selected)?"EQUIP":"BUY & EQUIP     /     "+prices[selected]+" CR",!equippedNow)&&!equippedNow)Equip();
-  Text(50,643,toastTime>0?toast:"Arrow keys    Browse      Enter    Equip      Esc    Back",17,toastTime>0?Accent:mutedText);
-  Text(50,677,"Earn credits by finishing routes and collecting signals.",16,mutedText,0,false);
+  Text(50,531,descriptions[selected],17,paper,0,false);
+  bool current=selected==wrap||selected==weapon||selected==kit;
+  if(Button(50,563,498,current?"EQUIPPED":Own(selected)?"EQUIP":"BUY & EQUIP     /     "+prices[selected]+" CR",!current)&&!current)Equip();
+  Text(50,653,toastTime>0?toast:"Arrow keys    Browse       Enter    Equip       Esc    Back",17,toastTime>0?Accent:mutedText);
  }
  void GuideUI(){
   Text(50,140,"Field manual",43,paper);
   for(int i=0;i<keys.Length;i++){
-   float h=211+i*46;
+   float h=194+i*39;
    Box(50,h-16,128,32,panel);Text(114,h,keys[i],15,Accent,1);Text(195,h,help[i],17,paper,0,false);
   }
-  Text(50,594,"Clear all guards and reach the lift. Collect gold signals",17,mutedText,0,false);
-  Text(50,619,"over gaps. Earn medals for speed and a no-retry run.",17,mutedText,0,false);
+  Text(50,594,"S at a standstill near an edge lowers you into a hang.",17,Accent,0,false);
+  Text(50,619,"X    Signature power. Hold W + D on the striped wall.",17,mutedText,0,false);
   if(Button(50,647,245,steady?"C    SHAKE OFF":"C    SHAKE ON",false)){steady=!steady;SaveProfile();}
-  if(Button(303,647,245,hideHints?"T    HINTS OFF":"T    HINTS ON",false)){hideHints=!hideHints;SaveProfile();}
+  if(Button(303,647,245,hideHints?"T    ALERTS OFF":"T    ALERTS ON",false)){hideHints=!hideHints;SaveProfile();}
+ }
+ void PauseTools(){
+  Box(28,153,267,396,inkUI);Box(28,153,267,4,Accent);
+  Text(49,190,"ABILITIES",26,paper);
+  for(int row=0;row<5;row++){
+   int i=row<2?row:row-1;bool special=row==2,locked=!special&&tiers[i]==0;
+   float h=245+row*61;
+   Icon(special?(runner==0?"flame":runner==1?"shield":"bolt"):symbols[i],48,h-14,27,locked?mutedText:Accent);
+   Text(86,h-7,special?powers[runner]:skillNames[i],19,paper);
+   string state=special?FloorToInt(chargeMeter)+"% charge":locked?"Locked":cds[i]>0?cds[i].ToString("0.0")+" s":i==2&&stepped?"Land to reset":"Ready";
+   Text(86,h+14,state,15,mutedText);
+   Text(274,h,special?"X":binds[i],14,Accent,2);
+  }
+  Box(985,153,267,396,inkUI);Box(985,153,267,4,Accent);
+  Text(1006,190,"RUN SETTINGS",26,paper);
+  if(Button(1004,223,228,muted?"Sound   OFF":"Sound   ON",false))ToggleAudio();
+  if(Button(1004,285,228,steady?"Shake   OFF":"Shake   ON",false)){steady=!steady;SaveProfile();}
+  if(Button(1004,347,228,noZoom?"Zoom   OFF":"Zoom   ON",false)){noZoom=!noZoom;SaveProfile();}
+  if(Button(1004,409,228,hideHints?"Alerts   OFF":"Alerts   ON",false)){hideHints=!hideHints;SaveProfile();}
+  Text(1005,499,arena?"Wave "+round+" of 5":"Checkpoint "+(stage+1)+" of "+posts.Length,17,paper);
+  Text(1005,524,arena?"One life":practice?"Best   "+Max(recordPractice,practiceMeters+(int)furthest)+" m":"Target   "+Limit+" s",16,Accent);
  }
  void Summary(){
+  if(arena&&won){ArenaResult();return;}
   Box(-2000,-900,5000,2500,Hex(0x050813,.78f));
+  if(paused&&!won)PauseTools();
   Box(319,104,642,512,inkUI);Box(319,104,642,5,Accent);
-  Text(640,157,"0"+(level+1)+"    /    "+route.name.ToUpperInvariant(),19,Accent,1);
-  Text(640,221,won?level==3?"Summit reached":"Route clear":"Paused",55,paper,1);
-  if(won){
-   Text(640,288,$"{elapsed:F2} s     /     {score} PTS     /     {falls} RETRIES     /     +{earned} CR",20,gold,1);
-   Text(640,332,$"{rank} / 3 MEDALS      ·      BEST  {best:F2} s      ·      {CountTokens()} / {collected.Length} SIGNALS",16,mutedText,1);
+  Text(640,120,won?names[runner]+"   /   Mastery "+Master+"   /   "+mastery[runner]+" XP":arena?"GAUNTLET":practice?"ENDLESS PRACTICE":"CAMPAIGN",14,gold,1);Text(640,157,"0"+(level+1)+"    /    "+route.name.ToUpperInvariant(),19,Accent,1);
+  Text(640,202,won?level==3?"Summit reached":"Route clear":"Paused",55,paper,1);
+  if(won){Text(640,311,(promoted?trailTitles[Tier].ToUpperInvariant()+"   /   SEAL +100 CR":"CLEAN PASSES   "+CleanCount+" / "+Stations.Length)+(dailyPaid?"     DAILY +75 CR":"")+(pathBonus>0?(pathTaken==1?"    STREET +75":"    SKY +75"):""),15,Accent,1);
+   Text(640,251,$"{elapsed:F2} s     /     {score} PTS     /     {falls} RETRIES     /     +{earned} CR",20,gold,1);
+   Text(640,282,(record?"NEW BEST   ":"BEST   ")+best.ToString("F2")+" s     /     "+rank+" OF 3 MEDALS     /     "+(bonus>0?"GOALS +"+bonus+" CR":"BEST SCORE "+recordScore),16,mutedText,1);
+   Goals(402,343,GoalMask);
   }else{
-   Text(640,288,"Defeat every guard and reach the lift.",21,paper,1);
-   Text(640,331,"J   Strike      K   Counter      Shift   Dash      S   Slide / Drop",17,mutedText,1);
+   Text(640,288,arena?"Wave "+round+" / 5    ·    "+calls[level]:practice?"Practice    /    "+(practiceMeters+Max(0,(int)x))+" m":"Clear all guards     /     "+banked+" CR banked",21,paper,1);
+   Text(640,331,CountTokens()+" / "+collected.Length+" SIGNALS       "+counters+" / "+(level+1)+" COUNTERS      "+wounds+" HITS TAKEN",16,mutedText,1);
   }
-  if(Button(441,375,398,won?level==3?"BACK TO ROUTES":"NEXT ROUTE":"RESUME",focus==0)){OverlayAction(0);return;}
+  if(Button(441,375,398,won?level==3?"MAIN MENU":"NEXT ROUTE":"RESUME",focus==0)){OverlayAction(0);return;}
   if(Button(441,440,398,"RETRY",focus==1)){OverlayAction(1);return;}
-  if(!(won&&level==3)&&Button(441,505,398,"ROUTES",focus==2)){OverlayAction(2);return;}
-  Text(640,585,"W / S   Select      Enter   Confirm      M   Routes",15,mutedText,1);
+  if(!(won&&level==3)&&Button(441,505,398,"MAIN MENU",focus==2)){OverlayAction(2);return;}
+  if(won&&level==3&&Button(441,505,398,"SKILLS   /   U",focus==2)){Show(Page.Skills);return;}
+  Text(640,585,won?"Enter   Confirm        U   Skills        M   Home":"W / S   Select      Enter   Confirm      M   Home",15,mutedText,1);
  }
- void HUD(){
-  int left=0;float first=End;bool counter=false;
-  foreach(var g in foes)if(g.hp>0){left++;first=Min(first,g.x);if(g.wind>0&&g.wind<.24f)counter=true;}
-  Box(30,26,282,87,Hex(0x080c19,.94f));Box(30,26,4,87,Accent);
-  Text(51,50,"0"+(level+1)+"   /   "+route.name.ToUpperInvariant(),18,paper);
-  for(int i=0;i<5;i++)Box(53+i*48,72,43,9,i<life?paper:Hex(0x42253a));
-  Box(53,91,235,6,deep);Box(53,91,flow*2.35f,6,flow>=30?ice:mutedText);
-  for(int i=1;i<=3;i++)Box(53+i*70,90,3,8,black);
-  Box(968,26,282,87,Hex(0x080c19,.94f));
-  Text(989,51,elapsed.ToString("00.00")+" s",22,paper);Text(1229,51,score.ToString("D5")+" PTS",17,Accent,2);
-  Text(989,87,left+" GUARDS",15,mutedText);Pip(1162,87,gold);Text(1229,87,CountTokens()+" / "+collected.Length,16,gold,2);
-  Box(393,43,494,6,inkUI);Box(393,43,494*Clamp01(x/End),6,ice);
-  foreach(var g in foes)Box(393+494*g.home/End,39,6,14,g.hp<=0?ice:red);
-  if(notice>0){
-   Box(498,75,284,36,inkUI);Text(640,93,message+(streak>1?"    ×"+Min(5,streak):""),16,Accent,1);
-  }
-  string tip=first<x-3?"GUARD BEHIND   /   GO LEFT":left==0?"REACH THE LIFT":"";
-  foreach(var r in roofs)if(x>r.b-5&&x<r.b+.2f&&ground)tip=slide>0?"SPACE   /   SLIDE LAUNCH":"SPACE   /   JUMP";
-  foreach(float a in gates)if(a>x&&a-x<4.6f&&slide==0)tip="S   /   SLIDE";
-  foreach(float a in crates)if(a>x&&a-x<4)tip="RUN   /   AUTO VAULT";
-  foreach(var g in foes)if(g.hp>0&&Abs(g.x-x)<3.5f)tip=counter?"K   /   COUNTER NOW":!ground?"S   /   DROP STRIKE":"J   /   CHAIN STRIKES";
-  foreach(float a in route.coils)if(a>x&&a-x<4.6f&&ground)tip="SPACE   /   LIVE COIL";
-  for(int i=0;i<passed.Length;i++)if(!passed[i]&&route.screens[i]>=x&&route.screens[i]-x<3)tip="SHIFT   /   PHASE WALL";
-  if(!started)tip="D   /   RUN RIGHT";
-  if(tip!=""&&(!hideHints||!started)){Box(485,573,310,42,inkUI);Text(640,594,tip,18,counter?gold:ice,1);}
-  Box(-2000,657,5000,300,Hex(0x090d18,.95f));
-  Text(640,688,"A/D   Move       SPACE   Jump       S   Slide / Drop       J   Strike       K   Parry       SHIFT   Dash       R   Retry       ESC   Pause",17,paper,1);
-  if(Tap(1140,657,140,63)){paused=true;focus=0;}
- }
+
 }
 }

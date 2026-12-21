@@ -8,14 +8,29 @@ Shader "Relay/Ink" {
    #pragma fragment frag
    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
    #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
-   struct V {float4 pos:SV_POSITION; half4 color:COLOR; float3 n:TEXCOORD0;};
+   struct V {float4 pos:SV_POSITION; half4 color:COLOR; float3 n:TEXCOORD0; float2 uv:TEXCOORD1;};
    float4 _Edge;
+   TEXTURE2D(_Wall); SAMPLER(sampler_Wall);
+   TEXTURE2D(_Door); SAMPLER(sampler_Door);
+   TEXTURE2D(_Steel); SAMPLER(sampler_Steel);
+   TEXTURE2D(_Rust); SAMPLER(sampler_Rust);
    V vert(float3 p:POSITION,half4 c:COLOR,float3 normal:NORMAL){
-     V v; v.pos=TransformObjectToHClip(p); v.color=c;v.n=normal;return v;
+     V v; v.pos=TransformObjectToHClip(p); v.color=c;v.n=normal;v.uv=p.xy;return v;
    }
    half4 frag(V i):SV_Target{
     half4 col=i.color;
-    if(dot(i.n,i.n)>.05){
+    if(i.n.z>9){
+      float2 uv=i.uv;
+      half3 albedo;
+      if(i.n.z<10.5)albedo=SAMPLE_TEXTURE2D(_Wall,sampler_Wall,uv*.29).rgb;
+      else if(i.n.z<11.5)albedo=SAMPLE_TEXTURE2D(_Door,sampler_Door,uv*.62).rgb;
+      else if(i.n.z<12.5)albedo=SAMPLE_TEXTURE2D(_Steel,sampler_Steel,uv*.87).rgb;
+      else albedo=SAMPLE_TEXTURE2D(_Rust,sampler_Rust,uv*.42).rgb;
+      #ifndef UNITY_COLORSPACE_GAMMA
+      albedo=LinearToSRGB(albedo);
+      #endif
+      col.rgb=saturate(col.rgb*(.23+1.38*albedo));
+    }else if(dot(i.n,i.n)>.05){
      float3 n=normalize(i.n);
      float edge=pow(1-saturate(-n.z),2.8);
      float key=saturate(dot(n,float3(.56,.72,-.4)));

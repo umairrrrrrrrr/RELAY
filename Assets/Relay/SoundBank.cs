@@ -94,7 +94,7 @@ public partial class NightRun {
   if(atmos!=level){
    atmos=level;atmosphere.clip=clips[(int)Cue.Wind+level];atmosphere.volume=0;atmosphere.Play();
   }
-  atmosphere.volume=MoveTowards(atmosphere.volume,muted?0:paused?.03f:Front?.067f:.125f,Time.unscaledDeltaTime*.32f);
+  atmosphere.volume=MoveTowards(atmosphere.volume,muted?0:ambientLevel*(paused?.03f:Front?.067f:.125f),Time.unscaledDeltaTime*.32f);
  }
  void ToggleAudio(){
   muted=!muted;PlayerPrefs.SetInt(Key+"Muted",muted?1:0);PlayerPrefs.Save();
@@ -105,7 +105,7 @@ public partial class NightRun {
   if(muted||voices==null||clips==null)return;
   AudioSource src=voices[voice++%voices.Length];src.Stop();src.clip=clips[(int)cue];
   src.pitch=cue==Cue.Finish||cue==Cue.Pickup||cue==Cue.Checkpoint?1:.925f+(float)variation.NextDouble()*.15f;
-  src.panStereo=Clamp(pan,-.76f,.76f);src.volume=volume;src.Play();
+  src.panStereo=Clamp(pan,-.76f,.76f);src.volume=volume*effectsLevel;src.Play();
  }
  Cue StepSound=>level==1?Cue.Wet:level==2?Cue.Steel:level==3?Cue.Snow:Cue.Step;
  void StopAudio(){

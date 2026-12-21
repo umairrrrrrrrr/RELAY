@@ -25,7 +25,7 @@ public partial class NightRun {
    float k=b+3.7f+j+.55f*Sin(clock*.4f+e*.76f)+.45f*Cos(e*.5f);
    Quad(new(a,h),new(e,k),new(e,k+1.6f),new(a,h+1.6f),Hex(0x72ffcf,.21f),Hex(0x72ffcf,0));
   }
-  V s=new(cam+(Front?3.64f:2.35f-cam*.013f),b+(Front?3.44f:3.24f));
+  V s=new(cam+(Front?(page==Page.Routes?0:3.64f):2.35f-cam*.013f),b+(Front?3.44f:3.24f));
   float r=Front?1.43f:level==1?.68f:1.13f;
   for(int i=8;i>0;i--)Oval(s,r+i*.17f,r+i*.17f,Palette(0xffbb58,0x81cfff,0xea441a,0xbcefff,.048f),56);
   Oval(s,r,r,Palette(0xfff2ba,0xe0faff,0xff9547,0xe7ffff),80);
@@ -108,7 +108,7 @@ public partial class NightRun {
   if(shock>0)Oval(new(x,y),2.3f*(1-shock/.26f),.09f,Hex(0x95ffef,shock*3));
  }
  void Portrait(float w,float b){
-  float px=cam+Min(4.15f,(w-1)*.5f),h=b-.71f;
+  float px=page==Page.Routes?cam:cam+Min(4.15f,(w-1)*.5f),h=b-(page==Page.Routes?-.22f:page==Page.Skills?.37f:.71f);
   Grad(cam-w,h-6,2*w,6,black,Hex(0x17172b));Rect(cam-w,h,2*w,.035f,Accent);
   for(int j=0;j<12;j++)Rect(px-4+j*.78f,h-.32f,.71f,.05f,Hex(0x363448));
   Oval(new(px,h+.03f),1.47f,.088f,black);

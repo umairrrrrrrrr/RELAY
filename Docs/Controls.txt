@@ -1,0 +1,55 @@
+RELAY    /    RIVALS    /    Windows PC
+Muhammad Umair Sheikh
+
+Extract the entire folder. Start Relay.exe beside Relay_Data and the included libraries.
+
+HOME
+A / D or the arrows above Start cycle districts. Enter begins the run.
+C changes runners. V cycles through Campaign, Endless Practice and Gauntlet.
+Tab opens Loadout. U opens Skills. H shows Controls. O or the gear opens Settings.
+Settings include combat zoom, shake, action alerts, display, sound, effects and ambience.
+Action alerts show short event names during play. Boss warnings and a locked lift remain visible when alerts are off. Esc pauses the run and shows ability keys and quick settings.
+Esc from Home or the power icon opens the exit confirmation. Enter exits and Esc cancels.
+
+RUN
+A/D move. Space jumps. Run into a low crate to vault automatically, or press Space on approach to land on its cyan top. Shutters and striped barriers also support jumps. Jump again from the top to extend a line.
+At a reachable roof edge the runner catches the lip. Hold toward the roof to climb or release the movement keys to hang. Press Space to pull up, S to drop or jump away from the ledge for a wall kick that recharges Air Step. From a standstill at a roof edge, press S to lower into a hang.
+S slides on the ground. In the air it sends you into a drop strike. Keep running forward to carry the landing into a slide. Jump out of a slide with Space.
+Use W + D in the illuminated takeoff zone beyond the last city rooftop. Hold D through the climb, let the runner push off, then jump near the right edge of the moving deck. Alternatively, stay low and jump the two red grids. A missed upper jump can land on the lower path.
+Each path has a cache. Finish with it for a first-time 75 CR bonus per path per district.
+
+COMBAT
+J attacks. K counters just before impact. Left Shift dashes using 30 Flow.
+The lower icons from left to right are Shockwave, Aegis, signature power, Air Step and Overdrive. A small lock means a skill still needs to be purchased. The rings show recharge or remaining effect time.
+Q Shockwave, E Aegis, double Space Air Step, F Overdrive. Unlock these under Skills.
+Press X with full charge. Parkour and combat build charge separately from Flow.
+Kira uses Slipstream for speed and safety. Vale uses Iron Guard for a shield and attack boost. Rook hits nearby enemies with Aftershock.
+Campaign finishes award each runner 40 XP plus 4 per signal and 3 per counter up to 15 counter XP. Every 120 XP increases mastery, up to rank five. Mastery extends the timed powers or increases Aftershock damage.
+
+DISTRICTS
+01  Cinder Line     Strike striped boards with J or jump. Parry Ram's charge.
+02  Night Current   Slide under scanners and Siren's beam.
+03  Blast Furnace   Jump flame vents and Kiln's shockwave.
+04  White Silence   Slide through wind and move away from Rime's marked spikes.
+Bosses speed up below half health. Beat every opponent to open the extraction lift. Walk in when its lights turn cyan. Press Space or Enter to skip the finish animation.
+Clear every marked district hazard cleanly in one finish for a seal and a longer speed trail.
+Daily tasks reset at midnight UTC. The featured district requires three signals and a finish. Takedowns and counters accumulate during campaign attempts.
+
+PRACTICE
+At each exit the next district starts automatically. The fourth loops to the first. There is no timer or requirement to kill all guards. Practice uses your unlocked gear and does not pay campaign rewards. Distance is recorded at route transitions and when you pause by switching windows, return home, restart or quit normally.
+Esc pauses. M from pause returns home. R starts over.
+
+GAUNTLET
+Select a district and press Enter. Fight five waves, ending with a pair of guards and then the district boss. You recover one HP between waves. Rematches rotate the opener.
+Counter the striker's double jab, jump or counter a low sweep and avoid sliding into an enforcer's heavy strike. Enforcers can take a punch while winding up. Later opponents guard against repeated grounded hits. Break their guard with a kick, counter, dash or powered strike.
+The first win in a district earns 220 CR. Repeat wins pay 75 CR. Each victory earns 60 mastery XP. Times are tracked per district, separately from campaign goals.
+
+LOADOUT
+Use the arrows to preview an item, then Enter to buy or equip. Select one accent, one weapon and one runner module. Standard removes the module.
+Flux cell (160 CR) builds signature charge 25% faster.
+Jet soles (190 CR) restore 12 extra Flow on vaults and ledge catches.
+Failsafe (270 CR) leaves you with 1 HP after one lethal hit per run. It cannot save you from a fall.
+
+COMPATIBILITY
+Existing unlocks and credits use the same local profile. Longer courses use separate best times, scores and medals. Previous Rush records remain stored.
+Fonts and asset licenses are in ThirdPartyNotices.txt.

@@ -9,18 +9,21 @@ public partial class NightRun {
  // against the actual floor, vault surface and opponent in the course.
  void HumanBody(float px,float py,int sign,Guard guard){
   bool hero=guard==null,preview=hero&&Front;
-  int role=hero?0:guard.maxHP>=5?2:1;
-  var a=Acquire(role);
+  int role=hero?runner+3:guard.style==Style.Enforcer||Boss(guard)?2:1;
+  var a=Acquire(role,hero);
   P[] m=a.capture;
   void Blend(ActionTake take,float t,float weight)=>takes[(int)take].Layer(m,t,Clamp01(weight));
   float cycle=Repeat((hero?phase:guard.step)/(2*PI),1);
   float pace=hero?stride:guard.walk;
-  float jump=hero?Ease(air):0,slideMix=hero?Ease(lean):0;
+  bool chief=!hero&&Boss(guard);
+  bool sweep=!hero&&guard.style==Style.Sweeper;
+  float brace=!hero&&guard.style==Style.Enforcer&&guard.wind>0?Sin(PI*Clamp01(guard.wind/.74f)):0;float climb=hero?Ease(wallMix):0;float windup=chief&&guard.wind>0?Ease((Tell-guard.wind)*3)*Ease(guard.wind*6):0;
+  float jump=hero?Ease(air)*(1-climb):0,slideMix=hero?Ease(lean):0;
   float vault=hero&&mantle>0?1-mantle/duration:0;
-  float plant=Pulse(vault,0,.23f,.68f,1);
-  float attack=hero?1-hit/.34f:guard.wind>0?.31f*Ease((.19f-guard.wind)/.19f):1-.69f*Clamp01((guard.wait-(1.12f-level*.12f-.21f))/.21f);
-  if(!hero&&guard.stun>0)attack=1;
-  bool kick=hero&&(airKick||combo==3);
+  float plant=Pulse(vault,0,.18f,.68f,1);
+  float attack=hero?1-hit/.34f:guard.wind>0?.31f*Ease((.19f-guard.wind)/.19f):1-.69f*Clamp01(guard.recovery/.23f);
+  if(chief)attack=guard.wind>0?.31f*Ease((.21f-guard.wind)/.21f):1-.69f*Clamp01(burstTime/.29f);if(!hero&&guard.stun>0)attack=1;
+  bool kick=hero&&(airKick||combo==3)||sweep;
   float contact=kick?Pulse(attack,.073f,.431f,.555f,.932f):Pulse(attack,.035f,.25f,.384f,.85f);
   float attackLayer=kick?Pulse(attack,0,.32f,.59f,.90f):Pulse(attack,0,.236f,.48f,.82f);
   float parrying=hero?Ease(parry*7):0;
@@ -40,7 +43,13 @@ public partial class NightRun {
   Blend(hero?ActionTake.Run:ActionTake.Walk,cycle,pace*(1-.37f*stance));
   if(hero){
    Blend(ActionTake.Leap,.07f+.86f*airTime,jump*(1-plant));
-   Blend(high?ActionTake.Step:ActionTake.Tuck,.08f+.56f*vault,plant);
+   // Two-hand vault and hanging pull-up are fitted to the course.
+   Blend(high?ActionTake.PullUp:ActionTake.BoxVault,vault,plant);
+   if(slideMix>0){
+    float slideTime=Clamp01(1-slide/.72f);
+    Blend(ActionTake.Duck,slideTime,slideMix);
+    Blend(ActionTake.Extend,.19f+.81f*Ease(slideTime*2.6f),slideMix*.83f);
+   }
   }
   bool cross=hero?combo==2||Weapon==5:role==2;
   P stanceLeft=m[3],stanceRight=m[10];
@@ -48,12 +57,18 @@ public partial class NightRun {
   float impact=kick?.47f:.29f;
   float captureTime=attack<impact?peak*attack/impact:Lerp(peak,1,(attack-impact)/(1-impact));
   Blend(kick?ActionTake.FlyingKick:cross?ActionTake.Cross:ActionTake.Jab,captureTime,attackLayer);
-  if(kick&&!airKick){
+  if(kick&&(sweep||!airKick)){
    // Keep the supporting foot on the roof for the standing variation.
    // Retain the captured knee drive and ankle arc on the striking side.
    m[3]=stanceLeft;
    m[10]=P.Lerp(stanceRight,m[10],Pulse(attack,.025f,.365f,.56f,.805f));
   }
+  // Smooth the sampled skeleton before reapplying foot and hand constraints.
+  float delta=clock-a.lastTime;
+  bool blendable=delta>=0&&delta<.125f&&a.lastTime>0&&a.wasPreview==preview&&a.owner==guard;
+  float response=blendable?1-Exp(-(attackLayer>.1f||plant>.1f?46:23)*delta):1;
+  for(int j=0;j<m.Length;j++)m[j]=a.history[j]=P.LerpUnclamped(a.history[j],m[j],response);
+  a.wasPreview=preview;a.owner=guard;
   float range=hero?3f:(x-px)*sign;
   if(hero&&contact>.001f)foreach(var foe in foes){
    float dist=((foe.stun>.21f&&struck?foe.impactX:foe.x-foe.recoil)-px)*sign;
@@ -66,35 +81,37 @@ public partial class NightRun {
   float stepIn=Clamp(range-natural,baton?0:-.175f,range>2.4f?.09f:.78f)*contact;
   range-=stepIn;
   float near=Ease((1.78f-range)/.6f);
-  float size=preview?2.44f+.06f*Ease(panelTime*2):role==2?1.07f:1.01f;
-  float turn=sign*(preview?126f:92f);
-  if(a.lastTime<=0||clock<a.lastTime||clock-a.lastTime>.25f||preview)a.yaw=turn;
+  float size=preview?(page==Page.Routes?2.23f:page==Page.Skills?2.32f:2.44f)+.06f*Ease(panelTime*2):chief?(level==2?1.21f:1.13f):role==2?1.07f:1.01f;
+  float turn=sign*(preview?148f:92f);
+  if(!blendable||preview)a.yaw=turn;
   else a.yaw=MoveTowardsAngle(a.yaw,turn,Max(0,clock-a.lastTime)*1560);
   float dt=a.lastTime>0&&clock-a.lastTime<.125f?Max(0,clock-a.lastTime):0;
   a.lastTime=clock;
-  Q basis=Q.AngleAxis(sign*collapse*89,P.forward)*Q.Euler(0,a.yaw,0);
+  Q basis=Q.AngleAxis(sign*(collapse*89+climb*13),P.forward)*Q.Euler(0,a.yaw,climb*17);
   P basePoint=new(px+sign*stepIn,py+collapse*.17f,hero?-2.78f:-1.25f);
   P Dir(P q)=>basis*new P(-q.z,q.y,q.x);
   P World(P q)=>basePoint+Dir(q)*size;
   a.root.transform.localScale=P.one*size;
   a.root.transform.position=basePoint;
   float groundHeight=a.hipHeight+Clamp(m[0].y-.925f,-.09f,.055f)*.75f;
-  if(kick&&!airKick)groundHeight=Lerp(groundHeight,a.hipHeight-.012f,attackLayer);
+  if(kick&&(sweep||!airKick))groundHeight=Lerp(groundHeight,a.hipHeight-.012f,attackLayer);
   float height=Lerp(groundHeight,a.hipHeight-.14f,jump);
-  height=Lerp(height,.48f,plant);
-  height=Lerp(height,.164f,slideMix);
+  float vaultHip=high?Lerp(.76f,.44f,Ease(vault*1.62f)):Clamp(m[0].y-(py-fromY)+.055f,.51f,.88f);
+  height=Lerp(height,vaultHip,plant);
+  height=Lerp(height,Clamp(m[0].y*.76f,.153f,.228f),slideMix);
   if(role==2)height-=.025f;
-  height-=squat*.149f+charge*.077f+stance*(1-pace)*.031f+contact*.029f;
+  height-=brace*.12f+(sweep?.22f*attackLayer:0);height-=windup*(level==2?.24f:.095f)+climb*.09f; height-=squat*.149f+charge*.077f+stance*(1-pace)*.031f+contact*.029f;
   float leanForward=Lerp(.263f,.12f,near)*contact*(kick?.35f:1);
   P root=new(leanForward-.09f*reel,height,0);
   a.hips.joint.position=World(root);
   float hipYaw=Clamp(Atan2(m[1].x-m[8].x,m[1].z-m[8].z)*Rad2Deg,-43,43);
   float shoulders=Clamp(Atan2(m[5].x-m[12].x,m[5].z-m[12].z)*Rad2Deg,-62,62);
   float bend=Clamp(Atan2(m[15].x,m[15].y)*Rad2Deg,-22,36)+6+pace*9+charge*23+12*squat-32*reel;
-  bend+=contact*(kick?-27:11);
-  bend=Lerp(bend,high?34:61,plant);
-  bend=Lerp(bend,-58,slideMix);
-  if(preview){bend=5+Sin(clock*2)*1.1f;shoulders=-6;hipYaw=8;}
+  bend+=windup*(level==0?28:level==2?-16:6);bend+=contact*(kick?-27:11);
+  bend=Lerp(bend,high?Lerp(-9,54,Ease(vault*1.7f)):Clamp(Atan2(m[15].x,m[15].y)*Rad2Deg,21,78),plant);
+  bend=Lerp(bend,-56+Clamp(m[15].x*40,-6,6),slideMix);
+  if(preview){bend=3+Sin(clock*2)*1.1f;shoulders=3;hipYaw=-6;}
+  bend=a.spine=Lerp(a.spine,bend+brace*21,blendable?1-Exp(-31*delta):1);
   Q Spine(float degrees,float yaw)=>basis*Q.Euler(degrees,yaw,0);
   a.hips.Rotate(Spine(0,hipYaw));
   a.lowerBack.Rotate(Spine(bend*.54f,hipYaw));
@@ -103,23 +120,20 @@ public partial class NightRun {
   a.neck.Rotate(Spine(bend*.85f,shoulders));
   a.head.Rotate(Spine(bend*.31f+4+5*stance-13*reel,preview?6:shoulders*.2f));
   foreach(var material in a.materials){
-   material.SetColor("_Sky",Accent);material.SetColor("_Signal",hero?Fabric:red);
+   material.SetColor("_Sky",Accent);material.SetColor("_Signal",hero?Fabric:chief?Sigil:Trim(guard));
    material.SetFloat("_Flash",hero?Clamp01(stun*4)*.44f:guard.hp<=0?0:Clamp01(guard.flash*6)*.53f);
   }
   // Reuse the player's colour and physical equipment, attached to the new rig.
   origin=P.zero;facing=1;bodyCos=1;bodySin=0;modelScale=1;
-  light=hero?Fabric:role==2?gold:red;trim=Dye(0x424954,.61f);sole=Dye(0x101826);armor=Dye(0x444d60,.48f);
+  light=hero?Fabric:chief?Sigil:Trim(guard);trim=Dye(0x424954,.61f);sole=Dye(0x101826);armor=Dye(0x444d60,.48f);
   void Rod(P start,P end,float radius,Color tint)=>Band(start,end,radius*size,tint);
   P neck=a.neck.joint.position+Dir(new P(.036f,.013f,0))*size;
   if(hero){
-   Band(neck-P.up*.018f*size,neck+P.up*.038f*size,.075f*size,Fabric,.075f*size);
-   P prev=neck;
-   for(int j=1;j<=16;j++){
-    float u=j/16f;
-    P q=neck+Dir(new P(-u*((preview?.85f:.5f)+.49f*pace),
-      .022f+u*(.083f*Sin(u*7-clock*(preview?4:10))-.29f*(1-pace)-.013f*vy),.04f*Sin(clock*3-u*4)))*size;
-    Band(prev-(q-prev)*.19f,q,(.036f-.027f*u)*size,Fabric,.016f*size);prev=q;
-   }
+   // A short two-layer collar follows the neck rather than trailing through arms.
+   var up=Dir(P.up)*size;
+   var collar=neck-Dir(new P(.044f,.016f,0))*size;
+   Rod(collar-.045f*up,collar+.034f*up,.092f,sole);
+   Rod(collar-.012f*up,collar+.016f*up,.095f,Fabric);
   }
   for(int side=0;side<2;side++){
    int ix=1+side*7;
@@ -150,35 +164,49 @@ public partial class NightRun {
     foot.y=Lerp(foot.y,.1f+Max(0,-pitch)*.127f,contact);
    }
    if(jump>0)foot=P.Lerp(foot,root+ankle,jump);
-   if(hero&&dive)foot=P.Lerp(foot,new P(outward*.19f,.095f,z),jump);
+   if(climb>0){foot.y+=climb*(.13f+.12f*Sin(stepPhase*PI*2));foot.z+=climb*.21f;}if(hero&&dive)foot=P.Lerp(foot,new P(outward*.19f,.095f,z),jump);
    if(plant>0){
     float u=Ease((vault-(side==0?.065f:.21f))/.62f);
-    foot=P.Lerp(foot,new P(Lerp(-.52f,.55f,u),.205f+.23f*Sin(u*PI),z*1.65f),plant);
+    P carried=root+ankle;
+    carried.z=Lerp(carried.z,z*1.5f,.52f);
+    if(high){
+     carried.x=Lerp(Min(.04f,carried.x),.38f,u);if(hanging)carried.x=-.09f+.055f*Sin(clock*3+side*2);
+     carried.y=Lerp(carried.y,.16f+.24f*Sin(u*PI),u);
+    }else if(Abs(px+carried.x*sign-(fromX+toX)*.5f)<.72f)
+     carried.y=Max(carried.y,fromY+1.025f-py);
+    foot=P.Lerp(foot,carried,plant);
    }
-   foot=P.Lerp(foot,new P(side==0?.797f:.138f,.102f,z),slideMix);
+   foot=P.Lerp(foot,new P(side==0?Clamp(ankle.x,.61f,.85f):Clamp(ankle.x,.095f,.23f),.102f,z),slideMix);
    foot=P.Lerp(foot,new P(outward*.59f,.125f,z),charge);
    if(kick&&side==1){
-    if(!airKick)foot.y=Lerp(foot.y,Max(.105f,height+ankle.y),Pulse(attack,0,.157f,.54f,.83f));
+    if(sweep||!airKick)foot.y=Lerp(foot.y,Max(.105f,height+ankle.y),Pulse(attack,0,.157f,.54f,.83f));
     float extend=Pulse(attack,.096f,.442f,.547f,.813f);
-    foot=P.Lerp(foot,new P(Clamp(range-.245f,.6f,1),height+.38f,z),extend);
+    foot=P.Lerp(foot,new P(Clamp(range-.245f,.6f,1),sweep?.32f:height+.38f,z),extend);
     pitch=Lerp(pitch,.42f,contact);
    }
    if(slideMix>0)pitch=Lerp(pitch,side==0?.72f:0,slideMix);
    P legPole=P.Lerp(knee-ankle*.5f,new P(.45f,.17f,outward*.05f),.58f);
    legPole=P.Lerp(legPole,P.up+P.forward*z,Max(slideMix,side==1&&kick?contact:0));
    leg.Solve(basis,basePoint,World(foot),Dir(legPole),size,true,pitch,dt);
+   if(hero&&Kit==10){
+    P boot=leg.tip.joint.position;
+    P calf=leg.lower.joint.position;
+    Rod(P.Lerp(boot,calf,.05f),P.Lerp(boot,calf,.34f),.085f,sole);
+    Rod(P.Lerp(boot,calf,.15f),P.Lerp(boot,calf,.23f),.087f,Fabric);
+    Rod(P.Lerp(boot,calf,.28f),P.Lerp(boot,calf,.31f),.086f,ice);
+   }
    P wrist=root+m[ix+6],elbow=m[ix+5];
    P shoulder=root+m[ix+4];
-   if(preview)wrist=root+new P(side==1?.28f:-.17f,.014f+.013f*Sin(clock*2),outward*.23f);
+   if(preview)wrist=root+new P(side==1?.23f:.08f,-.115f+.021f*Sin(clock*2),outward*.28f);
    if(hero&&pace>0&&jump<1)wrist+=new P(.092f,.121f,0)*(pace*(1-jump)*(1-attackLayer));
    wrist=P.Lerp(wrist,root+new P(.26f+.11f*side,.52f,outward*.143f),stance*.65f*(1-attackLayer));
    wrist=P.Lerp(wrist,root+new P(.32f,.585f,z),parrying);
-   wrist=P.Lerp(wrist,root+new P(side==0?.29f:-.538f,side==0?.147f:-.05f,z*1.7f),slideMix);
+   wrist=P.Lerp(wrist,root+new P(side==0?.19f+.32f*wrist.x:Clamp(wrist.x-.31f,-.55f,-.31f),side==0?.159f+.42f*m[ix+6].y:-.056f,z*1.7f),slideMix);
    wrist=P.Lerp(wrist,root+new P(-.395f,.25f,z*1.78f),charge);
    if(vault>0){
-    float edge=high?toX-sign*.83f:(fromX+toX)*.5f;
-    P anchor=new((edge-px)*sign,(high?toY:fromY+.952f)-py,outward*.18f);
-    float lockHand=high?Pulse(vault,0,.14f,.54f,.86f):side==1?Pulse(vault,.015f,.17f,.455f,.635f):0;
+    float edge=high?toX-sign*.83f:toY>fromY+.5f?toX:toX-sign*1.43f;
+    P anchor=new((edge-px)*sign,(high?toY+.067f:fromY+.995f)-py,outward*.18f);
+    float lockHand=high?Pulse(vault,0,.12f,.53f,.82f):Pulse(vault,.085f,.26f,.5f,.68f);
     wrist=P.Lerp(wrist,anchor,lockHand);
    }
    bool lead=side==(cross?1:0);
@@ -187,6 +215,8 @@ public partial class NightRun {
     float reach=range-.215f-(baton?.55f*(1-near):0);
     wrist=P.Lerp(wrist,new P(Clamp(reach,.49f,1.25f),height+.53f,z*.67f),contact);
    }
+   if(climb>0&&side==0)wrist=P.Lerp(wrist,root+new P(.25f,.41f+.13f*Sin(phase),.69f),climb*.86f);
+   if(chief){wrist=P.Lerp(wrist,root+new P(level==0?-.28f:.39f,level==2?1.05f:level==3?.84f:.44f,z*2),windup);if(level==1)wrist=P.Lerp(wrist,root+new P(.91f,.22f,z),Ease(burstTime*6));}
    P pole=elbow-(m[ix+4]+m[ix+6])*.5f;
    pole=P.Lerp(pole,new P(-.29f,-.24f,outward*.117f),.45f);
    arm.Solve(basis,basePoint,World(wrist),Dir(pole),size,false,0,dt);
@@ -194,21 +224,47 @@ public partial class NightRun {
    P grip=hand+(hand-forearm).normalized*.078f*size;
    Rod(P.Lerp(forearm,hand,.75f),P.Lerp(forearm,hand,.86f),hero&&Weapon==7?.052f:.042f,light);
    Rod(hand,grip,hero?.039f:.045f,sole);
-   if(!hero)continue;
+   if(chief){Rod(forearm,hand,level==2?.101f:.068f,Sigil);if(level==3)Rod(grip,grip+Dir(new P(.36f,.47f,0)),.033f,ice);if(level==1)Ball(grip,.094f,.094f,.094f,Sigil);}
+   if(!hero){
+    if(!chief){
+     Rod(P.Lerp(forearm,hand,.24f),P.Lerp(forearm,hand,.84f),guard.style==Style.Enforcer?.081f:.052f,light);
+     if(guard.style==Style.Striker)Ball(grip,.068f,.068f,.068f,light);
+    }
+    continue;
+   }
+   if(Kit==9||Kit==11){
+    Rod(P.Lerp(forearm,hand,.13f),P.Lerp(forearm,hand,.47f),.069f,sole);
+    int bands=Kit==9?3:1;
+    for(int j=0;j<bands;j++){
+     float t=Kit==9?.16f+j*.107f:.23f;
+     Color led=Kit==9?Color.Lerp(Fabric,ice,chargeMeter*.01f):savedByKit?trim:gold;
+     Rod(P.Lerp(forearm,hand,t),P.Lerp(forearm,hand,t+(Kit==9?.055f:.145f)),.071f,led);
+    }
+   }
+   if(Weapon==7){
+    Rod(P.Lerp(forearm,hand,.42f),P.Lerp(forearm,hand,.91f),.056f,sole);
+    for(int j=0;j<3;j++){
+     float t=.5f+j*.15f;
+     Rod(P.Lerp(forearm,hand,t),P.Lerp(forearm,hand,t+.055f),.058f,Fabric);
+    }
+   }
    if(Weapon==5&&side==1){
-    float carry=preview?-1.18f:Lerp(-1.14f,-2.98f,Max(slideMix,Max(jump,pace*.66f)));
-    carry=Lerp(carry,-3.46f,plant);
-    float ang=Lerp(carry,Lerp(.14f,1.52f,near),contact);
-    P axis=Dir(new P(Cos(ang),Sin(ang),-.081f))*size;
-    Rod(grip-axis*.107f,grip+axis*.641f,.031f,trim);
-    Rod(grip+axis*.115f,grip+axis*.58f,.032f,Fabric);
-    Rod(grip+axis*.61f,grip+axis*.658f,.045f,sole);
+    float carry=preview?-1.19f:Lerp(-1.17f,-2.88f,Max(slideMix,Max(jump,pace*.73f)));
+    float angle=Lerp(carry,Lerp(.14f,1.52f,near),contact);
+    P axis=Dir(new P(Cos(angle),Sin(angle),-.058f))*size;
+    float length=Lerp(.48f,.64f,contact)*(1-.92f*Max(plant,climb));
+    P end=grip+axis*length;
+    Rod(grip-axis*.085f,end,.022f,armor);
+    Rod(grip-axis*.077f,grip+axis*.065f,.031f,sole);
+    Rod(grip+axis*.05f,grip+axis*.081f,.036f,Fabric);
+    Rod(end-axis*.078f,end,.027f,Fabric);
+    Rod(end,end+axis*.022f,.028f,sole);
    }
    if(Weapon==6){
     P tip=grip+Dir(new P(.014f,0,z*.76f))*size;
-    P axis=(forearm-hand).normalized*size;
-    Rod(grip,tip,.025f,trim);Rod(tip-axis*.142f,tip+axis*.47f,.032f,armor);
-    Rod(tip+axis*.29f,tip+axis*.435f,.034f,light);
+    P axis=(forearm-hand).normalized*size*(1-.73f*Max(plant,climb));
+    Rod(grip,tip,.025f,trim);Rod(tip-axis*.142f,tip+axis*.40f,.025f,armor);
+    Rod(tip+axis*.29f,tip+axis*.365f,.028f,light);
    }
   }
  }

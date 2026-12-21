@@ -1,0 +1,158 @@
+using UnityEngine;
+using static UnityEngine.Mathf;
+using V=UnityEngine.Vector2;
+using C=UnityEngine.Color;
+namespace Relay {
+public partial class NightRun {
+ const float Hatch=1.88f;
+ float arrival,aimX,flight,flightDuration,hopOrigin;
+ bool quitting;
+ bool OpenExit {
+  get { if(practice)return true;foreach(var g in foes)if(g.hp>0)return false;return true; }
+ }
+ // Roof height stays independent of one-way landings, AI and checkpoints.
+ float Support(float at,float feet){
+  float h=Floor(at);
+  if(feet<h+.75f)return h;
+  foreach(float a in crates)if(Abs(a-at)<=.60f&&feet>=h+.87f)return h+.91f;
+  foreach(float a in gates)if(Abs(a-at)<=.86f&&feet>=h+Hatch-.04f)return h+Hatch;
+  if(level==0)for(int i=0;i<Stations.Length;i++)
+   if((broken&(1<<i))==0&&Abs(Stations[i]-at)<.43f&&feet>=h+1.40f)return h+1.44f;
+  return h;
+ }
+ bool UnderGate { get { if(y>=Floor(x)+Hatch-.05f)return false;foreach(float a in gates)if(Abs(x-a)<.94f)return true;return false;} }
+ void TargetJump(int move){
+  flight=0;
+  if(y>Floor(x)+.2f||dash>0)return;if(move==0)move=dir;
+  float best=4.85f,top=0,goal=0;
+  void Pick(float a,float height){
+   float d=(a-x)*move;
+   if(d<.24f||d>=best||Abs(Floor(a)-y)>.12f)return;
+   best=d;top=height;goal=a;
+  }
+  foreach(float a in crates)Pick(a,.91f);
+  foreach(float a in gates)Pick(a,Hatch);
+  if(level==0)for(int i=0;i<Stations.Length;i++)if((broken&(1<<i))==0)Pick(Stations[i],1.44f);
+  if(top==0)return;
+  aimX=goal;hopOrigin=x;
+  flight=flightDuration=Clamp(best/Speed,.49f,.67f);
+  vy=top/flight+12*flight+.11f;launch=0;
+ }
+ void AimStep(float dt,int move){
+  if(flight<=0)return;
+  if(dive||dash>0||stun>0||move*Sign(aimX-hopOrigin)<0||death>0){flight=0;return;}
+  Dec(ref flight,dt);
+  float u=1-flight/flightDuration;
+  float horizontal=(aimX-hopOrigin);
+  // Delay forward travel on close jumps until the toes clear the lip.
+  float scaled=Lerp(u,u*u*u,Clamp01(1-Abs(horizontal)/4.85f));
+  v=(hopOrigin+horizontal*scaled-x)/dt;
+ }
+ void FinishShot(float dt,bool skip){
+  float before=arrival;
+  arrival=skip?0:Max(0,arrival-dt);
+  float t=1-arrival/1.48f;
+  clock+=dt;float old=x;
+  x=Lerp(End-.1f,End+1.27f,Ease(t*2.2f));
+  phase+=(x-old)*1.57f;stride=1-Ease(t*2.2f);dir=1;
+  cam=Lerp(fromX,End+1.17f,Ease(t*1.8f));camY=Lerp(fromY,BaseY+1.58f,Ease(t*1.7f));
+  closeUp=noZoom?0:.63f*Ease(t*1.9f);
+  if(before>.59f&&arrival<=.59f)Play(Cue.Grip,.58f);
+  Paint();
+ }
+ void ExitUI(){
+  if(arrival<=0)return;
+  Box(-2000,-900,5500,3000,Hex(0x070913,.82f*Ease((.36f-arrival)/.36f)));
+  Box(461,85,358,46,inkUI);Text(640,107,"EXTRACTION   /   0"+(level+1),23,Accent,1);
+ }
+ void QuitUI(){
+  Box(-2000,-900,5500,3000,Hex(0x060918,.84f));
+  Box(354,234,572,252,inkUI);Box(354,234,572,4,Accent);
+  Text(640,291,"EXIT RELAY?",40,paper,1);
+  Text(640,342,"Your progress is saved on this PC.",19,mutedText,1);
+  if(Button(385,394,244,"STAY    /    ESC",true))quitting=false;
+  if(Button(648,394,244,"EXIT    /    ENTER",false))QuitGame();
+ }
+ void QuitGame(){
+  SaveProfile();quitting=false;
+  #if UNITY_EDITOR
+  UnityEditor.EditorApplication.isPlaying=false;
+  #else
+  Application.Quit();
+  #endif
+ }
+ // A length outside the unit normal range flags a tiled surface for the Ink pass.
+ void Skin(float a,float h,float w,float size,int texture,C tint){
+  Rect(a,h,w,size,tint);
+  for(int j=normals.Count-4;j<normals.Count;j++)normals[j]=new Vector3(0,0,10+texture);
+ }
+ void Bolt(float px,float py){
+  Oval(new(px,py),.041f,.041f,black,7);Oval(new(px-.008f,py+.009f),.024f,.024f,Hex(0xb8bfcb),7);
+ }
+ void Cargo(float a,float h){
+  Rect(a-.6f,h,1.2f,.91f,black);
+  Skin(a-.545f,h+.075f,1.09f,.775f,2,Hex(0x8c9dae));
+  for(int s=-1;s<=1;s+=2){
+   Rect(a+s*.47f-.048f,h+.04f,.096f,.79f,Hex(0x283449));
+   Line(new(a+s*.39f,h+.14f),new(a-s*.39f,h+.75f),.071f,deep);
+   Bolt(a+s*.47f,h+.75f);Bolt(a+s*.47f,h+.15f);
+  }
+  Rect(a-.16f,h+.35f,.32f,.19f,black);
+  for(int i=0;i<3;i++)Rect(a-.1f+i*.08f,h+.39f,.044f,.096f,ice);
+  Rect(a-.6f,h+.84f,1.2f,.07f,ice);Grad(a-.55f,h+.91f,1.1f,.18f,Hex(0x65f6ea,.19f),Hex(0x65f6ea,0));
+ }
+ void Shutter(float a,float h){
+  Rect(a-.86f,h+.87f,1.72f,Hatch-.87f,black);
+  Skin(a-.79f,h+.96f,1.58f,.85f,1,Hex(0xa0877d));
+  for(int s=-1;s<=1;s+=2){
+   Rect(a+s*.71f-.067f,h+.94f,.134f,.86f,deep);
+   Bolt(a+s*.71f,h+1.65f);Bolt(a+s*.71f,h+1.08f);
+   for(int j=0;j<2;j++)Line(new(a+s*.24f,h+1.49f+j*.18f),new(a,h+1.28f+j*.18f),.063f,gold);
+  }
+  Rect(a-.86f,h+.87f,1.72f,.07f,red);
+  Rect(a-.86f,h+Hatch-.06f,1.72f,.06f,ice);
+ }
+ void Lift(){
+  float a=End+1.27f,h=BaseY;
+  if(a-cam>14)return;
+  bool open=OpenExit;
+  C lamp=open?ice:red;
+  float gap=open?Ease((x-End+5)/3)*(won?1-Ease((.93f-arrival)/.39f):1):0;
+  float up=won?Ease((.53f-arrival)/.53f)*4.6f:0;
+  Rect(a-1.76f,h,3.52f,4.35f,black);
+  Skin(a-1.66f,h,3.32f,4.22f,3,Hex(0x535d71));
+  Rect(a-1.28f,h,2.56f,3.25f,deep);
+  Grad(a-1.16f,h,2.32f,3.1f,Hex(0x334353),Hex(0x111922));
+  for(int s=-1;s<=1;s+=2){
+   float p=a+s*1.47f;
+   Rect(p-.07f,h+.14f,.14f,3.01f,black);
+   Rect(p-.037f,h+.28f,.074f,2.76f,lamp);
+   for(int j=0;j<5;j++)Bolt(p,h+3.3f+j*.16f);
+   Rect(a+s*1.66f,h+4,.08f,5,deep);
+  }
+  Rect(a-1.19f,h+3.3f,2.38f,.76f,black);
+  for(int j=0;j<3;j++)for(int s=-1;s<=1;s+=2){
+   float p=a+(j-1)*.59f;
+   Line(new(p-.16f,h+3.68f-s*.14f),new(p+.015f,h+3.68f),.075f,lamp);
+  }
+  if(!open){Rect(a-.95f,h+3.6f,1.9f,.14f,red);}
+  Rect(a-1.2f,h+3.12f,2.4f,.063f,sun);
+  Doors(a,h,gap);
+  if(up>0)Rect(a-1.1f,h+Min(2.96f,up),2.2f,.055f,ice);if(up>0)Grad(a-1,h,2,3.07f,Hex(0x71dedf,.22f),Hex(0x71dedf,0));
+ }
+
+ void Doors(float a,float h,float gap){
+  float size=1.24f*(1-gap);
+  if(size<.005f)return;
+  for(int j=0;j<2;j++){
+   float p=j==0?a-1.24f:a+1.24f-size;
+   Skin(p,h,size,3.11f,1,Hex(0x8c99a9));
+   Rect(p,h+1.25f,size,.29f,deep);
+   Rect(j==0?p+size-.04f:p,h,.04f,3.11f,black);
+   for(float u=.05f;u<size-.18f;u+=.23f)
+    Line(new(p+u,h+1.27f),new(p+u+.15f,h+1.52f),.08f,gold);
+  }
+ }
+}
+}
+

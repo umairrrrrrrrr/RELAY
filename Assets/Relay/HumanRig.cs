@@ -28,9 +28,9 @@ public partial class NightRun {
    }
   }
  }
- enum ActionTake { Relax, Run, Walk, Leap, Tuck, Box, Jab, Cross, FlyingKick, Step }
+ enum ActionTake { Relax, Run, Walk, Leap, Tuck, Box, Jab, Cross, FlyingKick, Step, BoxVault, PullUp, Duck, Extend }
  Take[] takes;
- static readonly string[] outfits={"Sports_Female_02","Security_Male_01","Military_Male_01"};
+ static readonly string[] outfits={"Sports_Female_02","Security_Male_01","Military_Male_01","Female_Adult_12","Male_Adult_10","Male_Adult_18"};
  sealed class Link {
   public Transform joint;
   public Q rest;
@@ -81,8 +81,11 @@ public partial class NightRun {
  }
  sealed class Performer {
   public GameObject root;
-  public int role;
-  public readonly P[] capture=new P[17];
+  public int role;public bool player;
+  public readonly P[] capture=new P[17],history=new P[17];
+  public Guard owner;
+  public bool wasPreview;
+  public float spine;
   public Link hips,lowerBack,back,chest,neck,head;
   public float hipHeight;
   public readonly Limb[] arms=new Limb[2],legs=new Limb[2];
@@ -127,6 +130,10 @@ public partial class NightRun {
     Texture tex=Resources.Load<Texture2D>(path);
     if(!tex)tex=Resources.Load<Texture2D>(path+"_acu");
     m.mainTexture=tex;
+    var detail=Resources.Load<Texture2D>("Surface/"+part);
+    if(detail)m.SetTexture("_Detail",detail);
+    m.SetFloat("_HasDetail",detail?1:0);
+    m.SetFloat("_Face",part.EndsWith("_head")?1:0);
     m.SetFloat("_Cut",part.Contains("opacity")?.45f:0);
     m.SetFloat("_Cloth",part=="f013_body"?1:0);
     materials[i]=m;
@@ -142,19 +149,19 @@ public partial class NightRun {
   var data=Resources.Load<TextAsset>("relay-motion");
   skinShader=Resources.Load<Shader>("RunnerSkin");
   if(!data||!skinShader)return;
-  prefabs=new GameObject[3];
-  for(int i=0;i<3;i++){
+  prefabs=new GameObject[outfits.Length];
+  for(int i=0;i<prefabs.Length;i++){
    prefabs[i]=Resources.Load<GameObject>("People/"+outfits[i]+"/"+outfits[i]);
    if(!prefabs[i])return;
   }
   using var br=new BinaryReader(new MemoryStream(data.bytes));
-  takes=new Take[10];for(int i=0;i<takes.Length;i++)takes[i]=new Take(br);
+  takes=new Take[Enum.GetValues(typeof(ActionTake)).Length];for(int i=0;i<takes.Length;i++)takes[i]=new Take(br);
  }
- Performer Acquire(int role){
+ Performer Acquire(int role,bool player){
   Performer a=null;
-  foreach(var candidate in cast)if(candidate.role==role&&candidate.frame!=renderFrame){a=candidate;break;}
+  foreach(var candidate in cast)if(candidate.role==role&&candidate.player==player&&candidate.frame!=renderFrame){a=candidate;break;}
   if(a==null){a=new Performer(role,prefabs[role],skinShader);cast.Add(a);}
-  a.frame=renderFrame;
+  a.player=player;a.frame=renderFrame;
   if(!a.root.activeSelf)a.root.SetActive(true);
   return a;
  }

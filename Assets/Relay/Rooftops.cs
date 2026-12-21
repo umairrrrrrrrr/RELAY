@@ -23,17 +23,22 @@ public partial class NightRun {
   V n=new V(a.y-b.y,b.x-a.x).normalized*.5f;
   V m=n*(end<0?w:end);Quad(a-n*w,a+n*w,b+m,b-m,c,c);
  }
+ static readonly Dictionary<int,V[]> circles=new();
  void Oval(V p,float w,float h,C c,int count=12){
+  if(!circles.TryGetValue(count,out var unit)){
+   unit=circles[count]=new V[count+1];
+   for(int k=0;k<=count;k++){float angle=k*PI*2/count;unit[k]=new V(Cos(angle),Sin(angle));}
+  }
   int start=verts.Count;Point(p,c);
   for(int i=0;i<=count;i++){
-   float t=i*PI*2/count;Point(p+new V(Cos(t)*w,Sin(t)*h),c);
+   Point(p+new V(unit[i].x*w,unit[i].y*h),c);
    if(i>0){inds.Add(start);inds.Add(start+i);inds.Add(start+i+1);}
   }
  }
  static float Hash(int i){unchecked{uint z=(uint)i*2654435761u;z=(z^(z>>16))*2246822519u;return (z^(z>>13))%65536/65536f;}}
  void Paint(){
   renderFrame++;normals.Clear();verts.Clear();colors.Clear();inds.Clear();
-  float half=Max(4.2f,6.65f/Max(.6f,lens.aspect))*(Front?1:1-.22f*closeUp),w=half*lens.aspect+1;
+  float half=Max(4.2f,6.65f/Max(.6f,lens.aspect))*(Front?1:1-.19f*closeUp),w=half*lens.aspect+1;
   lens.orthographicSize=half;
   lens.transform.position=new Vector3(cam+(steady?0:shake*Sin(clock*174)),camY+(steady?0:shake*Cos(clock*139)),-10);
   float b=camY-1.65f,L=cam-w,R=cam+w;
@@ -42,7 +47,7 @@ public partial class NightRun {
    float a=L+Repeat(Hash(i)*24-clock*.033f-cam*.08f,24)-2,h=b+1.8f+Hash(i+33)*4.8f;
    Line(new(a,h),new(a+Hash(i+7)*5,h+.1f),.015f+Hash(i+11)*.11f,Palette(i%3==0?0xffdf9c:0xac425f,0x7fabdf,0xe74b32,0xd1ebff,.21f),0);
   }
-  for(int layer=0;layer<3;layer++){
+  for(int layer=0;layer<(level==3?0:level==0?3:2);layer++){
    float par=layer==0?.11f:layer==1?.25f:.48f,step=.65f+layer*.63f;
    C c=layer==0?Palette(0xeb8267,0x344f84,0xb3433b,0x6888b5):layer==1?Palette(0xb35564,0x253261,0x782534,0x465781):Palette(0x693453,0x151832,0x461c32,0x2c3455);
    int first=FloorToInt((cam*par-w)/step)-1;
@@ -50,7 +55,7 @@ public partial class NightRun {
     int seed=i+layer*132;float a=cam*(1-par)+i*step,d=step*(.54f+Hash(seed+51)*.58f);
     float top=b*(1-par)+.55f+Hash(seed+25)*(2.2f+.55f*layer)-layer*.61f;
     if(Hash(seed+9)>.86f)top+=1.7f;
-    if(Front&&Abs(a+d*.5f-cam-3.64f)<2.3f)top=Min(top,b+.96f+Hash(seed));
+    if(Front&&Abs(a+d*.5f-cam-(page==Page.Routes?0:3.64f))<2.3f)top=Min(top,b+.96f+Hash(seed));
     Grad(a,b-8,d,top-b+8,Palette(0xfe8060,0x195a87,0xcf4620,0x719ebf),c);
     Rect(a,top-.02f,d,.05f,c);Rect(a+d*.13f,top,d*.46f,.17f,c);
     if(i%3==0){
@@ -66,7 +71,7 @@ public partial class NightRun {
    }
   }
   Machines(L,R,b);
-  for(int i=-1;i<14;i++){
+  Skyline(L,R,b);if(level==0)for(int i=-1;i<14;i++){
    float a=cam*.38f+i*13-3;
    if(a<L-14||a>R+1)continue;
    C c=Palette(0x472847,0x101627,0x331323,0x222843);
@@ -80,7 +85,7 @@ public partial class NightRun {
    for(int j=0;j<13;j++)Line(new(a+j,1),new(a+j+1,.68f),.06f,c);
   }
   Grad(L,b-4,2*w,6.7f,Palette(0xff6857,0x2284ae,0xfa4827,0x86ccf7,.96f),Palette(0xffb778,0x597fd1,0xff7722,0xccffff,0));
-  for(int j=0;j<9;j++){
+  if(level==0)for(int j=0;j<9;j++){
    float a=cam+Repeat(9+Hash(j)*3-clock*.52f,24)-15,h=b+3.7f+Hash(j+12)*1.35f;
    for(int i=-1;i<=1;i+=2)Line(new(a,h),new(a+i*.105f,h+.05f*Sin(clock*6+j)),.031f,deep,0);
   }
@@ -88,63 +93,75 @@ public partial class NightRun {
   else {
   foreach(var r in roofs){
    if(r.b<L||r.a>R)continue;
-   float h=r.h,d=r.b-r.a;C rail=Hex(0x492841);
+   float h=r.h,d=r.b-r.a;C rail=Palette(0x492841,0x103652,0x693529,0xb6cada);
    for(float a=r.a+.22f;a<r.b-.6f;a+=2){
     if(a<L-3||a>R)continue;
     if(Hash((int)a)>.49f){
      Rect(a,h,.05f,.81f,rail);Rect(a,h+.78f,Min(2,r.b-a),.045f,rail);Rect(a,h+.4f,Min(2,r.b-a),.027f,rail);
     }
    }
-   Rect(r.a,h-12,d,12,black);Rect(r.a,h-.17f,d,.15f,Hex(0x38223a));Rect(r.a,h-.035f,d,.035f,gold);
+   Rect(r.a,h-12,d,12,black);Skin(r.a,h-.52f,d,.50f,0,Hex(0x696575));Rect(r.a,h-.035f,d,.035f,Accent);
    for(float a=r.a+.28f;a<r.b-.35f;a+=1.36f){
     if(a<L-2||a>R)continue;
     float len=Min(1.17f,r.b-a-.12f);
-    Rect(a,h-5,len,4.54f,deep);Rect(a,h-1.28f,len,.6f,black);
+    Skin(a,h-5,len,4.54f,0,Hex(0x373246));Rect(a,h-1.28f,len,.6f,black);
     for(int q=0;q<5;q++)Rect(a,h-.74f-q*.1f,len,.026f,Hex(0x312039));
     Rect(a,h-1.59f,len,.06f,black);Rect(a,h-2.22f,len,.46f,black);
     if(Hash((int)a)>.56f)Rect(a+.06f,h-1.9f,len*.45f,.046f,red);
    }
-   foreach(float edge in new[]{r.a,r.b-.71f}){
+   for(int side=0;side<2;side++){float edge=side==0?r.a:r.b-.71f;
     for(int j=0;j<4;j++)Line(new(edge+j*.16f,h-.24f),new(edge+j*.16f+.095f,h-.095f),.08f,gold);
    }
   }
-  foreach(float a in crates){
-   float h=Floor(a);Rect(a-.51f,h,1.02f,.86f,black);Rect(a-.54f,h+.84f,1.08f,.07f,ice);
-   for(int i=0;i<6;i++)Rect(a-.38f,h+.13f+i*.11f,.76f,.05f,Hex(0x40304a));
-  }
-  foreach(float a in gates){
-   float h=Floor(a);Rect(a-.75f,h+.87f,1.5f,2.51f,black);Rect(a-.81f,h+3.27f,1.62f,.16f,deep);
-   Rect(a-.75f,h+.87f,1.5f,.06f,red);
-   for(int i=0;i<3;i++){
-    Rect(a-.59f+.43f*i,h+1.9f,.29f,1.19f,deep);
-    Line(new(a-.32f,h+1.58f+.19f*i),new(a,h+1.38f+.19f*i),.07f,gold);
-    Line(new(a+.32f,h+1.58f+.19f*i),new(a,h+1.38f+.19f*i),.07f,gold);
-   }
-  }
+  Facade(L,R);ForkPaint(L,R);TrialArt(L,R);
+  foreach(float a in crates)if(a>L-2&&a<R+2)Cargo(a,Floor(a));
+  foreach(float a in gates)if(a>L-2&&a<R+2)Shutter(a,Floor(a));
   foreach(float a in posts){
-   if(a==0)continue;
+   if(a==0||a<L-1||a>R+1)continue;
    float h=Floor(a);Rect(a,h,.065f,2.65f,deep);Rect(a,h+2,.46f,.61f,posts[stage]>=a?ice:gold);
    Rect(a+.12f,h+2.15f,.21f,.32f,deep);
   }
+  if(level==3){
+   // The summit lip is higher than a normal jump. Mark the catch point.
+   float lip=Floor(209.1f);
+   Rect(209,lip-.08f,1.65f,.105f,ice);
+   for(int j=0;j<3;j++){
+    float h=lip-.5f-j*.34f;
+    Line(new(209.12f,h),new(209.36f,h+.14f),.045f,ice);
+    Line(new(209.36f,h+.14f),new(209.60f,h),.045f,ice);
+   }
+  }
+  // Paint the takeoff zone only on the roof's final stretch.
+  foreach(var roof in roofs)if(roof.b<End&&Abs(roof.b-cam)<w+2){
+   for(int q=0;q<3;q++){
+    float p=roof.b-1.41f+q*.43f;
+    Line(new(p,roof.h-.19f),new(p+.09f,roof.h-.12f),.035f,ice);
+    Line(new(p+.09f,roof.h-.12f),new(p,roof.h-.05f),.035f,ice);
+   }
+  }
   Devices();
-  Rect(End,1,.19f,4,black);Rect(End+.19f,1,2.75f,4,deep);Rect(End+.2f,1,.065f,3.8f,ice);Rect(End,4.8f,2.8f,.08f,ice);
+  Lift();
   foreach(var g in foes){
    if(g.fall>=1)continue;
-   if(Abs(g.x-cam)>w+3)continue;
+   if(Abs(g.x-cam)>w+.72f)continue;
    Oval(new(g.x,g.y+.016f),.44f,.045f,black);
    Body(g.x-g.recoil,g.y,g.dir,g);
    if(g.hp>0){
-    Rect(g.x-.42f,g.y+2.19f,.84f,.068f,black);Rect(g.x-.42f,g.y+2.19f,.84f*g.hp/g.maxHP,.068f,red);
-    if(g.wind>0){Rect(g.x-.42f,g.y+2.06f,.84f*(1-g.wind/Wind),.05f,gold);Oval(new(g.x,g.y+2.53f),.15f,.15f,red);Rect(g.x-.023f,g.y+2.49f,.046f,.14f,sun);Rect(g.x-.023f,g.y+2.42f,.046f,.042f,sun);}
+    Rect(g.x-.42f,g.y+2.19f,.84f,.068f,black);Rect(g.x-.42f,g.y+2.19f,.84f*g.hp/g.maxHP,.068f,Boss(g)?red:Trim(g));
+    if(g.braced){
+     Rect(g.x-.43f,g.y+2.28f,.86f,.07f,ice);
+     for(int j=-1;j<=1;j++)Rect(g.x+j*.21f,g.y+2.27f,.032f,.09f,black);
+    }
+    if(g.wind>0){Rect(g.x-.42f,g.y+2.06f,.84f*(1-g.wind/(Boss(g)?Tell:Warning(g))),.05f,gold);Oval(new(g.x,g.y+2.53f),.15f,.15f,red);Rect(g.x-.023f,g.y+2.49f,.046f,.14f,sun);Rect(g.x-.023f,g.y+2.42f,.046f,.042f,sun);}
    }
   }
   if(dash>0)for(int i=1;i<=9;i++)Line(new(x-dir*Hash(i)*2,y+i*.17f),new(x,y+i*.17f),.035f,ice);
-  if(Floor(x)>-10)Oval(new(x,Floor(x)),.42f,.04f,black);
-  Body(x,y,dir,null);
+  if(Floor(x)>-10)Oval(new(x,deck!=0?y:Support(x,y)),.42f,.04f,black);
+  if(!won||arrival>.71f)Body(x,y,dir,null);if(!won)PowerArt();
   foreach(var p in sparks)Line(p.p,p.p-p.u*.046f,.032f,p.color,0);
   }
   Weather(L,w,b);
-  if(Front){
+  if(Front&&page!=Page.Routes){
    float halfWidth=Min(half*lens.aspect,half*16/9);
    float left=cam-halfWidth*.096f,right=cam+halfWidth*.34f;
    C dark=Hex(0x090d18,.978f);
@@ -152,7 +169,7 @@ public partial class NightRun {
    Quad(new(left,camY-half),new(left,camY+half),new(right,camY+half),new(right,camY-half),dark,Hex(0x090d18,0));
   }
   foreach(var actor in cast)if(actor.frame!=renderFrame&&actor.root.activeSelf)actor.root.SetActive(false);
-  mat.SetVector(EdgeID,(Vector4)Accent);mesh.Clear();mesh.SetVertices(verts);mesh.SetNormals(normals);mesh.SetColors(colors);mesh.SetTriangles(inds,0);
+  mat.SetVector(EdgeID,(Vector4)Accent);mesh.Clear();mesh.SetVertices(verts,0,verts.Count,UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);mesh.SetNormals(normals);mesh.SetColors(colors);mesh.SetTriangles(inds,0,false);mesh.bounds=new Bounds(new Vector3(cam,camY,0),new Vector3(2*w+8,half*2+8,16));
  }
 }
 }
