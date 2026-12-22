@@ -1,5 +1,7 @@
 # RELAY Runline playability review
 
+This historical review covers the earlier Runline build. See the [technical report](RELAY-Technical-Report.pdf) for the finished Windows game and its latest test results.
+
 ## Findings and fixes
 
 | Area | Reproduction | Resolution |

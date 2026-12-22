@@ -1,4 +1,4 @@
-RELAY    /    PULSE    /    Windows PC
+RELAY    /    Windows x64
 Muhammad Umair Sheikh
 
 Extract the entire folder. Start Relay.exe beside Relay_Data and the included libraries.

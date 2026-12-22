@@ -1,41 +1,83 @@
-# RELAY · Pulse
+# RELAY
 
-A single-player rooftop parkour and combat game for Windows by Muhammad Umair Sheikh. Built with Unity 6000.6.2f1.
+**A single-player parkour and combat game for Windows x64 by Muhammad Umair Sheikh.**
 
-![District menus and gameplay](Media/Pulse.jpg)
+Race across rooftops, fight through patrols and defeat the district boss to open the extraction lift. The campaign covers **857 metres across four districts**. Near each finish, choose between a slide under the steps and a wall run toward a moving platform. Each route has its own reward.
 
-Choose **Kira** for speed, **Vale** for defense or **Rook** for close-range crowd control. Press **C** to switch runners, **Tab** to preview loadouts and **U** for skills. Press **V** to change mode, **A / D** to choose a district and **Enter** to start.
+![Kira jumps for a signal above the first gap on Cinder Line](Media/RELAY-Cinder-Line.png)
 
-- **Campaign** — Take the rooftops or ride the moving platforms through four districts. Collect both route caches over multiple attempts and beat each district boss.
-- **Endless Practice** — String the districts together without a timer and beat your distance record.
-- **Gauntlet** — Learn the double jab, low sweep and heavy strike. Survive a two-on-one fight and defeat the boss in wave five. Rematches rotate the opening matchup.
+## Game and project documents
 
-![Combat and boss encounters](Media/Signal-Combat.jpg)
+| Document | Read | Editable file |
+| --- | --- | --- |
+| Game design document | [PDF · 7 pages](Docs/RELAY-Game-Design.pdf) | [Word](Docs/RELAY-Game-Design.docx) |
+| Class presentation | [PDF · 10 slides](Docs/RELAY-Presentation.pdf) | [PowerPoint with presenter notes](Docs/RELAY-Presentation.pptx) |
+| Technical report | [PDF · 6 pages](Docs/RELAY-Technical-Report.pdf) | [Word](Docs/RELAY-Technical-Report.docx) |
 
-Move with A / D, jump with Space and slide with S. Jump up the three steps or slide under the first one. Jump close to a shutter or striped barricade to grab either edge. Hold toward it to climb or release movement to hang.
+[Full controls and rewards](Docs/Controls.txt) · [Credits and licences](Docs/ThirdPartyNotices.txt)
 
-Press **J** for punches (jab, cross, uppercut), **K** for kicks (roundhouse, push kick) and **L** just before impact to counter. In the air, J punches and K kicks. Left Shift dashes and X activates your signature power when charged.
+## Play on Windows
 
-Each district has original music, a combat percussion layer and its own ambience. Adjust each mix in Settings. [Audio source and rendering instructions](Tools/Audio).
+The Windows game runs offline with a keyboard. If you have **RELAY-Precision-Windows.zip**, extract the entire archive, open **RelayPrecision** and run **Relay.exe**. Keep the executable beside Relay_Data, UnityPlayer.dll and the other libraries. Unity is only required to build from source.
 
-[Full controls and rewards](Docs/Controls.txt) · [Credits and licenses](ThirdPartyNotices.txt) · [Play checks](Tests/PlayChecks)
+The repository contains the Unity project. The original v0.1.0 release predates these controls and districts. To play the current code without the separate Windows package, follow the build steps below.
 
-## Across the districts
+At the home screen, use **A / D** to choose a district, **C** to change runner and **V** to cycle modes. Press **Enter** to start. Press **H** for the field manual or **O** for settings. Saves and unlocks are local to the Windows profile.
 
-![The four districts during gameplay](Media/Districts.jpg)
+## Choose a mode
 
-Follow the elevated train at sunset in Cinder Line, cross the working harbor in Night Current, dodge the vents below the molten metal chutes in Blast Furnace and climb into the snowy peaks of White Silence. Cyan edges mark landing surfaces across all four districts.
+- **Campaign** — Defeat all 37 opponents across the four districts, including the four bosses. A finish earns one medal. Avoid a respawn and meet the time target to earn the other two.
+- **Endless Practice** — Chain districts without a time limit. The fourth exit takes you back to Cinder Line. You can pass enemies and keep running for a distance record.
+- **Gauntlet** — Survive five waves in a single district. Fight two guards in wave four and the boss in wave five. Recover one HP between waves.
 
-## Run the current source
+| District | Length | Opponents | Target | Boss |
+| --- | ---: | ---: | ---: | --- |
+| Cinder Line | 165 m | 6 | 46 s | Counter Ram’s charge. |
+| Night Current | 190 m | 8 | 53 s | Slide under Siren’s beam. |
+| Blast Furnace | 234 m | 10 | 67 s | Jump over Kiln’s shockwave. |
+| White Silence | 268 m | 13 | 79 s | Move away from Rime’s spike markers. |
 
-1. Clone this repository and add its root folder in Unity Hub.
-2. Open it in Unity 6000.6.2f1 and let Unity restore the packages.
-3. Open Assets/Scenes/CinderLine.unity and press Play. All modes use this scene.
-4. For a Windows build, select Windows x86-64 in Build Profiles and build with CinderLine as the only enabled scene. Keep Relay.exe with its data folder and libraries.
+![Rook climbs the cyan steps over the spike bed in Night Current](Media/RELAY-Night-Current.png)
 
-## Original submission
+## Controls
 
-The earlier [Windows release](../../releases), [gameplay clip](Media/Relay-Motion.mp4) and design files document the submission build. The screenshots above show the Signal update using preview profiles.
-- [Game design document](Docs/RELAY-Game-Design.pdf) · [Editable Word document](Docs/RELAY-Game-Design.docx)
-- [Project presentation](Docs/RELAY-Presentation.pdf) · [PowerPoint](Docs/RELAY-Presentation.pptx)
-- [Google Play listing concept](Docs/RELAY-Play-Store.png) · [PDF](Docs/RELAY-Play-Store.pdf) · [Icon](Media/RELAY-Icon.png) · [Feature graphic](Media/RELAY-Feature.png)
+| Key | Action |
+| --- | --- |
+| A / D | Move left or right. Run into a low crate to vault it. |
+| Space | Jump. Take off close to a shutter or striped board to catch the lip from either side. |
+| W + D | Wall run at the marked approach. |
+| S | Slide, drop from a hang or strike down in midair. |
+| J | Jab, cross and uppercut. Press in the air for a jumping punch. |
+| K | Roundhouse and push kick. Press in the air for a flying kick. |
+| L | Defend just before impact to counter. |
+| Left Shift | Spend 30 Flow to dash. |
+| Q / E / Space twice / F | Use Shockwave, Aegis, Air Step or Overdrive once unlocked. |
+| X | Use the runner’s signature power at full charge. |
+| Esc / R / B | Pause, restart or toggle sound. Press M while paused to return home. |
+
+Release movement after a catch to hang. Hold toward the ledge or press Space to climb. At the steps, jump up each tread or slide under the first one to reach the street route.
+
+## Runners and progression
+
+Kira’s **Slipstream** adds speed and protection. Vale’s **Iron Guard** shields the runner and strengthens attacks. Rook’s **Aftershock** hits nearby enemies together. Campaign finishes and Gauntlet wins earn mastery XP for the selected runner.
+
+Press **Tab** to choose an accent, a weapon and a module. Press **U** to unlock and upgrade four shared abilities. Each has three ranks. Daily missions, district seals, route caches and personal records reward repeat runs.
+
+## Build from source
+
+1. Clone the repository and add its root in Unity Hub.
+2. Open it in Unity **6000.6.2f1** and let the editor restore the packages.
+3. Open [CinderLine.unity](Assets/Scenes/CinderLine.unity) and press Play. The same scene loads all districts and modes.
+4. In Build Profiles, select Windows x86-64. Enable only the CinderLine scene, build to a separate folder and name the executable Relay.exe.
+
+The [game scripts](Assets/Relay) share movement, collision and combat logic across districts. The [audio sources](Tools/Audio) include the score, percussion, ambience and effects generators. Rendered audio ships with the project.
+
+## Verification
+
+[Unity Play Mode checks](Tests/PlayChecks) covered both campaign paths in all four districts, 588 landing cases, 120 obstacle catches and 80 climbs to the moving deck. The [technical report](Docs/RELAY-Technical-Report.pdf) explains the checks and records the Windows launch test.
+
+## Storefront concept
+
+The [Google Play mockup](Docs/RELAY-Play-Store.pdf) uses Windows gameplay captures to illustrate a possible Android listing. The finished game runs on Windows. Mobile development is separate.
+
+[Listing image](Docs/RELAY-Play-Store.png) · [App icon](Media/RELAY-Icon.png) · [Feature graphic](Media/RELAY-Feature.png)
