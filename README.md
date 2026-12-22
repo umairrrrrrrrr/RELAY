@@ -1,8 +1,8 @@
-# RELAY · Signal
+# RELAY · Pulse
 
 A single-player rooftop parkour and combat game for Windows by Muhammad Umair Sheikh. Built with Unity 6000.6.2f1.
 
-![District menus and gameplay](Media/Signal.jpg)
+![District menus and gameplay](Media/Pulse.jpg)
 
 Choose **Kira** for speed, **Vale** for defense or **Rook** for close-range crowd control. Press **C** to switch runners, **Tab** to preview loadouts and **U** for skills. Press **V** to change mode, **A / D** to choose a district and **Enter** to start.
 
@@ -12,7 +12,9 @@ Choose **Kira** for speed, **Vale** for defense or **Rook** for close-range crow
 
 ![Combat and boss encounters](Media/Signal-Combat.jpg)
 
-Move with A / D, jump with Space, slide with S and hold toward a ledge to climb. Press J to strike, K to counter and Left Shift to dash. Press X when your signature power is ready.
+Move with A / D, jump with Space, slide with S and hold toward a ledge to climb. Press J to strike, K to counter and Left Shift to dash. Press X when your signature power is ready. Press I for an uppercut, L for a push kick and O for a driving cross (15 Flow). Hold Left Ctrl through a vault to rebound or press Left Ctrl + Space on an obstacle to spring off it.
+
+Each district has original music, a combat percussion layer and its own ambience. Adjust each mix in Settings. [Audio source and rendering instructions](Tools/Audio).
 
 [Full controls and rewards](Docs/Controls.txt) · [Credits and licenses](ThirdPartyNotices.txt) · [Play checks](Tests/PlayChecks)
 

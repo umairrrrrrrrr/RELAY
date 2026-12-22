@@ -1,4 +1,4 @@
-RELAY    /    RIVALS    /    Windows PC
+RELAY    /    PULSE    /    Windows PC
 Muhammad Umair Sheikh
 
 Extract the entire folder. Start Relay.exe beside Relay_Data and the included libraries.
@@ -7,7 +7,7 @@ HOME
 A / D or the arrows above Start cycle districts. Enter begins the run.
 C changes runners. V cycles through Campaign, Endless Practice and Gauntlet.
 Tab opens Loadout. U opens Skills. H shows Controls. O or the gear opens Settings.
-Settings include combat zoom, shake, action alerts, display, sound, effects and ambience.
+Settings include combat zoom, shake, action alerts, display, sound, effects, music and ambience. B toggles all sound. The percussion layer comes in as enemies get close.
 Action alerts show short event names during play. Boss warnings and a locked lift remain visible when alerts are off. Esc pauses the run and shows ability keys and quick settings.
 Esc from Home or the power icon opens the exit confirmation. Enter exits and Esc cancels.
 
@@ -16,10 +16,12 @@ A/D move. Space jumps. Run into a low crate to vault automatically, or press Spa
 At a reachable roof edge the runner catches the lip. Hold toward the roof to climb or release the movement keys to hang. Press Space to pull up, S to drop or jump away from the ledge for a wall kick that recharges Air Step. From a standstill at a roof edge, press S to lower into a hang.
 S slides on the ground. In the air it sends you into a drop strike. Keep running forward to carry the landing into a slide. Jump out of a slide with Space.
 At the illuminated stripe, press Space while moving right to jump onto the cyan ledges. Tap Space again on each landing to reach the moving deck. You can also use W + D in the illuminated takeoff zone beyond the last city rooftop. Hold D through the climb, let the runner push off, then jump near the right edge of the moving deck. Alternatively, stay low and jump the two red grids. A missed upper jump can land on the lower path.
+Hold Left Ctrl while running through a crate vault to rebound. Press Left Ctrl + Space on an elevated obstacle or platform for a springboard jump. W still controls climbing.
 Each path has a cache. Finish with it for a first-time 75 CR bonus per path per district.
 
 COMBAT
 Tap J three times for a jab, cross and finishing kick. The third strike breaks a raised guard. Press J in the air for a flying kick. K counters just before impact. Left Shift dashes using 30 Flow.
+On the ground press I for a close uppercut, L for a guard-breaking push kick or O for a driving cross costing 15 Flow. The cross deals three damage. These moves take longer to recover than J. Bosses resist the launch and extra shove.
 The lower icons from left to right are Shockwave, Aegis, signature power, Air Step and Overdrive. A small lock means a skill still needs to be purchased. The rings show recharge or remaining effect time.
 Q Shockwave, E Aegis, double Space Air Step, F Overdrive. Unlock these under Skills.
 Press X with full charge. Parkour and combat build charge separately from Flow.

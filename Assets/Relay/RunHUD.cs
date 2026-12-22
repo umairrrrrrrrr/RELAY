@@ -66,15 +66,16 @@ public partial class NightRun {
   Text(76,47,names[runner].ToUpperInvariant(),21,paper);
   if(kit>8)Icon(kit==9?"bolt":kit==10?"footprints":"shield",176,37,19,kit==11?(savedByKit?mutedText:gold):Accent);
   Icon("zap",248,37,17,ice);Text(291,46,"×"+FloorToInt(flow/30),16,ice,2);
-  for(int i=0;i<5;i++)Plate(47+i*50,65,48,12,i<life?(life<=2?red:paper):Hex(0x542e3c));
-  Box(47,83,246,5,Hex(0x273245));Box(47,83,2.46f*flow,5,ice);for(int t=1;t<=3;t++)Box(47+t*73.8f,83,2,5,inkUI);
-
-  Text(370,44,"0"+(level+1)+"    /    "+route.name.ToUpperInvariant(),20,paper);
-  Text(910,44,arena?"WAVE   "+round+" / 5":practice?"PRACTICE   "+(practiceMeters+(int)x)+" M":CeilToInt(Max(0,End-x))+" M",17,Accent,2);
-  if(arena){for(int i=0;i<5;i++)Box(371+i*108,65,104,4,i<round?Accent:mutedText);}else{Box(371,65,538,4,Hex(0x495166));Box(371,65,538*Clamp01(x/End),4,Accent);
-  for(int i=1;i<posts.Length;i++)Box(370+538*posts[i]/End,62,3,10,i<=stage?Accent:mutedText);
+  Box(47,61,246,21,Hex(0x371827));
+  float hpWidth=246*Clamp01(life/5f);
+  Box(47,61,hpWidth,21,Hex(0xc32238));
+  Box(47,61,hpWidth,2,Hex(0xff6061));
+  Text(170,71,life+" / 5 HP",15,paper,1);
+  Box(47,87,246,4,Hex(0x273245));Box(47,87,2.46f*flow,4,ice);
+  if(arena){for(int i=0;i<5;i++)Box(371+i*108,50,104,5,i<round?Accent:mutedText);}else{Box(371,50,538,4,Hex(0x495166));Box(371,50,538*Clamp01(x/End),4,Accent);
+  for(int i=1;i<posts.Length;i++)Box(370+538*posts[i]/End,47,3,10,i<=stage?Accent:mutedText);
   float marker=371+538*Clamp01(x/End);
-  Dial(marker,67,16+2*Sin(clock*4),1,Accent);Dial(marker,67,8,1,paper,true);}
+  Dial(marker,52,16+2*Sin(clock*4),1,Accent);Dial(marker,52,8,1,paper,true);}
 
   Text(979,46,elapsed.ToString("0.00")+" s",23,paper);
   Text(1174,46,score.ToString("D5"),21,gold,2);

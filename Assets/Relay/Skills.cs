@@ -23,15 +23,15 @@ public partial class NightRun {
  }
  void Mixer(){
   Box(663,556,561,134,inkUI);
-  for(int row=0;row<2;row++){
-   float h=590+row*58;
-   float vol=row==0?effectsLevel:ambientLevel;
-   Text(689,h,row==0?"Effects":"Ambience",17,paper);
+  for(int row=0;row<3;row++){
+   float h=579+row*43;
+   float vol=row==0?effectsLevel:row==1?ambientLevel:musicLevel;
+   Text(689,h,row==0?"Effects":row==1?"Ambience":"Music",17,paper);
    for(int j=0;j<10;j++)Box(829+j*27,h-6,22,12,j<RoundToInt(vol*10)?Accent:panel);
    Text(1176,h,RoundToInt(vol*100)+"%",16,mutedText,2);
    if(Tap(803,h-21,302,42)){
     vol=Clamp01(Round(((Event.current.mousePosition.x-ox)/scale-816)/27)*.1f);
-    if(row==0)effectsLevel=vol;else ambientLevel=vol;
+    if(row==0)effectsLevel=vol;else if(row==1)ambientLevel=vol;else musicLevel=vol;
     SaveProfile();Play(Cue.Select,.4f);
    }
   }
@@ -99,13 +99,13 @@ public partial class NightRun {
  static int Bits(int mask)=>(mask&1)+((mask>>1)&1)+((mask>>2)&1);
  string Effect(int i,int t)=>i==0?$"{t+1} damage   /   {2.5f+.5f*t:F1} m radius":i==1?$"{1+t} s protection   /   {12-t} s cooldown":i==2?$"{6+t} m/s upward boost":$"+{t} damage   /   {2+t} s duration";
  void LoadProgress(){
-  effectsLevel=Clamp01(PlayerPrefs.GetFloat(Key+"Effects",1));ambientLevel=Clamp01(PlayerPrefs.GetFloat(Key+"Ambient",1));
+  musicLevel=Clamp01(PlayerPrefs.GetFloat(Key+"Music",1));effectsLevel=Clamp01(PlayerPrefs.GetFloat(Key+"Effects",1));ambientLevel=Clamp01(PlayerPrefs.GetFloat(Key+"Ambient",1));
   for(int i=0;i<4;i++)paidPosts[i]=PlayerPrefs.GetInt(Key+"Paid"+i);
   rushClear=PlayerPrefs.GetInt(Key+"RushCleared");
   for(int i=0;i<4;i++){tiers[i]=Clamp(PlayerPrefs.GetInt(Key+"Skill"+i),0,3);badges[i]=PlayerPrefs.GetInt(Key+"Goals"+i)&7;}
  }
  void SaveProgress(){
-  PlayerPrefs.SetFloat(Key+"Effects",effectsLevel);PlayerPrefs.SetFloat(Key+"Ambient",ambientLevel);
+  PlayerPrefs.SetFloat(Key+"Music",musicLevel);PlayerPrefs.SetFloat(Key+"Effects",effectsLevel);PlayerPrefs.SetFloat(Key+"Ambient",ambientLevel);
   for(int i=0;i<4;i++)PlayerPrefs.SetInt(Key+"Paid"+i,paidPosts[i]);
   PlayerPrefs.SetInt(Key+"RushCleared",rushClear);
   for(int i=0;i<4;i++){PlayerPrefs.SetInt(Key+"Skill"+i,tiers[i]);PlayerPrefs.SetInt(Key+"Goals"+i,badges[i]);}
@@ -149,6 +149,7 @@ public partial class NightRun {
  }
  void LoadExtras(){
   icons.Clear();effects.Clear();
+  foreach(var clip in Resources.LoadAll<AudioClip>("ScoreFX"))effects[clip.name]=clip;
   foreach(var t in Resources.LoadAll<Texture2D>("Icons"))icons[t.name]=t;
   foreach(var s in Resources.LoadAll<AudioClip>("Foley"))effects[s.name]=s;
  }
@@ -156,15 +157,17 @@ public partial class NightRun {
   if(muted||voices==null)return;
   if(vary)id+=variation.Next(3);
   if(!effects.TryGetValue(id,out var clip))return;
-  var src=voices[voice++%voices.Length];src.Stop();src.clip=clip;
-  src.panStereo=Clamp(pan,-.78f,.78f);src.pitch=vary?.96f+(float)variation.NextDouble()*.09f:1;src.volume=volume*effectsLevel;src.Play();
+  Emit(clip,volume,pan,vary||id.EndsWith("Air")||id.EndsWith("Tail"));
  }
+ string Armament=>weapon==5?"baton":weapon==6?"tonfa":weapon==7?"wrap":"fist";
  void Contact(Guard g,int damage){
   float pan=(g.x-x)*.15f;
   bool melee=hit>0&&dash==0&&slide==0;
-  string sound=melee&&ground&&combo!=3?weapon==5?"baton":weapon==6?"tonfa":weapon==7?"wrap":"fist":"fist";
-  Fx(sound,combo==2?.61f:.53f,pan,true);Fx(g.maxHP>=5?"armor":"guard",damage>1?.45f:.32f,pan,true);
-  if(g.hp<=0||damage>1)Play(Cue.Heavy,g.hp<=0?.53f:.42f,pan);
+  string sound=melee&&ground&&combo!=3?Armament:"fist";
+  Fx(sound,combo==2?.43f:.36f,pan,true);
+  Fx(sound+"Tail",damage>1?.35f:.27f,pan);
+  Fx(g.maxHP>=5?"armor":"guard",damage>1?.26f:.2f,pan,true);
+  if(g.hp<=0||damage>1)Play(Cue.Heavy,g.hp<=0?.35f:.29f,pan);
  }
  void PowerArt(){
   void Ring(float a,float b,float rx,float ry,Color c,float thickness){
@@ -173,7 +176,16 @@ public partial class NightRun {
     Line(new(a+Cos(u)*rx,b+Sin(u)*ry),new(a+Cos(v)*rx,b+Sin(v)*ry),thickness,c);
    }
   }
-  if(wave>0){float rad=(2.5f+.5f*tiers[0])*(1-wave/.4f);Ring(xWave,yWave,rad,rad*.52f,Hex(0x77fff0,wave*2),.048f);}
+  if(wave>0){
+   float phase=1-wave/.4f;
+   for(int j=0;j<3;j++){
+    float t=phase-.084f*j;if(t<=0)continue;
+    float radius=(2.5f+.5f*tiers[0])*t;
+    float opacity=(1-phase)*(1-j*.25f);
+    Ring(xWave,yWave,radius,.73f*radius,Hex(0x7ddedb,.19f*opacity),.14f);
+    Ring(xWave,yWave,radius,.73f*radius,Hex(0xe4fffa,opacity),.034f);
+   }
+  }
   if(barrier>0)Ring(x,y+.88f,.66f,1.03f,Hex(0x8ddfff,.6f+.18f*Sin(clock*8)),.032f);
   if(airTrail>0)Ring(x,y-.17f,.5f,.085f,Hex(0xb6fffe,airTrail*3),.044f);
   if(drive>0)for(int i=0;i<7;i++){float h=Repeat(clock*2+i*.31f,1.7f),a=x+.47f*Sin(i*43+clock*4);Line(new(a,y+h),new(a-dir*.09f,y+h+.19f),.035f,gold);}

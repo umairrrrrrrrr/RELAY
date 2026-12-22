@@ -131,6 +131,12 @@ public partial class NightRun {
    Bolt(a+s*.47f,h+.75f);Bolt(a+s*.47f,h+.15f);
   }
   TrimCase(a,h);
+  for(int sign=-1;sign<=1;sign+=2){
+   Line(new(a+sign*.39f,h+.16f),new(a-sign*.39f,h+.75f),.062f,Hex(0x1c2333));
+   Line(new(a+sign*.39f,h+.18f),new(a-sign*.39f,h+.77f),.013f,Hex(0xccdae1,.76f));
+   Rect(a+sign*.42f-.14f,h+.012f,.28f,.064f,Hex(0x414456));
+   Line(new(a+sign*.24f,h+.61f),new(a,h+.76f),.034f,ice);
+  }
   Rect(a-.16f,h+.35f,.32f,.19f,black);
   for(int i=0;i<3;i++)Rect(a-.1f+i*.08f,h+.39f,.044f,.096f,ice);
   Rect(a-.6f,h+.84f,1.2f,.07f,ice);Grad(a-.55f,h+.91f,1.1f,.18f,Hex(0x65f6ea,.19f),Hex(0x65f6ea,0));
@@ -147,6 +153,9 @@ public partial class NightRun {
   Glow(a,h+.86f,1.34f,.28f,Hex(0xff3b29,.52f));
   for(int s=-1;s<=1;s+=2){
    Rect(a+s*.71f-.067f,h+.94f,.134f,.86f,deep);
+   Grad(a+s*.72f-.036f,h+.13f,.072f,.68f,Hex(0x263643,.55f),Hex(0xc6d6e0,.75f));
+   Rect(a+s*.72f-.09f,h+.68f,.18f,.18f,Hex(0x252839));
+   Rect(a+s*.72f-.072f,h+.76f,.144f,.035f,red);
    Bolt(a+s*.71f,h+1.65f);Bolt(a+s*.71f,h+1.08f);
    for(int j=0;j<2;j++)Line(new(a+s*.24f,h+1.49f+j*.18f),new(a,h+1.28f+j*.18f),.063f,gold);
   }

@@ -24,7 +24,7 @@ public partial class NightRun {
    return true;
   }
   if(holdTime<(fromY>=toY-.05f?.23f:.15f)||!(move==dir||climbInput||buffer>0))return true;
-  fromX=x;fromY=y;hanging=false;buffer=0;
+  Fx("mantle",.45f);fromX=x;fromY=y;hanging=false;buffer=0;
   return false;
  }
  // Crouch near a roof edge from a standstill to lower into a hang.

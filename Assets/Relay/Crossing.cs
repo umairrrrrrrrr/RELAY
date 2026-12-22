@@ -20,7 +20,7 @@ public partial class NightRun {
   railLast=RailX;
   if(!onWall&&climbInput&&deck==0&&ground&&move>0&&stun<=0&&slide<=0&&dash<=0&&x>=Fork+2&&x<=Fork+5){
    onWall=true;ground=false;dir=1;grace=buffer=hit=0;
-   Play(Cue.Jump);Note("WALL RUN");
+   Fx("wall",.52f);Note("WALL RUN");
   }
   wallMix=MoveTowards(wallMix,onWall?1:0,dt*7);
  }
@@ -160,8 +160,7 @@ public partial class NightRun {
     Rect(center-w,z-.33f,w*2,.33f,deep);Rect(center-w,z-.08f,w*2,.08f,j==0?ice:gold);
     for(int i=0;i<10;i++)Line(new(center-w+i*.48f,z-.26f),new(center-w+i*.48f+.15f,z-.11f),.05f,Accent);
     float p=a+8+j*10;
-    Rect(p-.64f,h,1.28f,.08f,red);
-    for(int k=0;k<6;k++)Line(new(p-.56f+k*.21f,h),new(p-.51f+k*.21f,h+.8f),.071f,red,.012f);
+    Spikes(p,h,1.28f,.84f,6);
     if(pathTaken==0){
      V c=new(a+22.5f,h+1+j*4.48f+.09f*Sin(4*clock));
      for(int k=0;k<4;k++){

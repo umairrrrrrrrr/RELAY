@@ -155,7 +155,8 @@ public partial class NightRun {
    if(g.fall>=1)continue;
    if(Abs(g.x-cam)>w+.72f)continue;
    Oval(new(g.x-g.recoil,g.y+.016f),.44f,.045f,black);
-   Body(g.x-g.recoil,g.y,g.dir,g);
+   float lift=g.hp>0?.29f*Sin(PI*g.lift/.36f):0;
+   Body(g.x-g.recoil,g.y+lift,g.dir,g);
    if(g.hp>0){
     Rect(g.x-.42f,g.y+2.19f,.84f,.068f,black);Rect(g.x-.42f,g.y+2.19f,.84f*g.hp/g.maxHP,.068f,Boss(g)?red:Trim(g));
     if(g.braced){
@@ -165,7 +166,7 @@ public partial class NightRun {
     if(g.wind>0){Rect(g.x-.42f,g.y+2.06f,.84f*(1-g.wind/(Boss(g)?Tell:Warning(g))),.05f,gold);Oval(new(g.x,g.y+2.53f),.15f,.15f,red);Rect(g.x-.023f,g.y+2.49f,.046f,.14f,sun);Rect(g.x-.023f,g.y+2.42f,.046f,.042f,sun);}
    }
   }
-  if(dash>0)for(int i=1;i<=9;i++)Line(new(x-dir*Hash(i)*2,y+i*.17f),new(x,y+i*.17f),.035f,ice);
+  MotionArt();
   if(Floor(x)>-10)Oval(new(x,deck!=0?y:Support(x,y)),.42f,.04f,black);
   if(!won||arrival>.71f)Body(x,y,dir,null);if(!won)PowerArt();
   foreach(var p in sparks)Line(p.p,p.p-p.u*.046f,.032f,p.color,0);

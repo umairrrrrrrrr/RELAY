@@ -2,21 +2,27 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 namespace Relay {
 public partial class NightRun {
- enum Cue { Step,Steel,Wet,Snow,Jump,Land,Slide,Grip,Rush,Punch,Kick,Baton,Impact,Heavy,Parry,Clang,Warning,Pickup,Checkpoint,Phase,Finish,Select,Equip,Coil,Collapse,Wind,Rain,Foundry,Blizzard }
+ enum Cue { Step,Steel,Wet,Snow,Jump,Land,Slide,Grip,Rush,Punch,Kick,Baton,Impact,Heavy,Parry,Clang,Warning,Pickup,Checkpoint,Phase,Finish,Select,Equip,Coil,Collapse }
  AudioSource[] voices;
- AudioSource atmosphere;
+ // Two three-channel groups let district changes overlap without a hard cut.
+ readonly AudioSource[] beds=new AudioSource[6];
+ int group,footIndex;
+ float musicLevel=1;
+ static readonly string[] layers={"score","drive","world"};
+ readonly AudioClip[] tracks=new AudioClip[12];
+ readonly AudioClip[] surfaces=new AudioClip[20];
  int voice,atmos=-1;
  bool muted;
  readonly System.Random variation=new(420);
- static readonly float[] lengths={.22f,.34f,.29f,.31f,.32f,.48f,.68f,.26f,.5f,.224f,.32f,.32f,.36f,.52f,.84f,.6f,.32f,.51f,.85f,.62f,2.1f,.09f,.38f,.4f,.71f,6,6,6,6};
+ static readonly float[] lengths={.22f,.34f,.29f,.31f,.32f,.48f,.68f,.26f,.5f,.224f,.32f,.32f,.36f,.52f,.84f,.6f,.32f,.51f,.85f,.62f,2.1f,.09f,.38f,.4f,.71f};
  const int Rate=24000;
  // Short layers use a low resonant body, a high transient and a delayed tail.
  // Render once at startup, leaving the physics and rendering loops allocation free for audio.
  AudioClip RenderCue(Cue cue){
   int count=RoundToInt(lengths[(int)cue]*Rate);
   float[] samples=new float[count];var rng=new System.Random(437+(int)cue*101);
-  float lo=0,mid=0,prev=0,phaseA=0,peak=0,drop=0;
-  bool loop=(int)cue>=(int)Cue.Wind;
+  float lo=0,mid=0,prev=0,phaseA=0,peak=0;
+
   for(int i=0;i<count;i++){
    float t=i/(float)Rate,u=i/(float)count;
    float noise=(float)rng.NextDouble()*2-1;
@@ -61,14 +67,8 @@ public partial class NightRun {
     case Cue.Coil:case Cue.Phase:
      p=(.4f*edge+.4f*body+.42f*Sin(2*PI*(t*88+3*Sin(t*31))))*b+.22f*grain*gust;break;
     case Cue.Collapse: p=.49f*impact*Exp(-7*t)+.66f*body*b+.35f*grain*Exp(-Abs(t-.16f)*23);break;
-    case Cue.Rain:
-     drop*=.989f;if(noise>.999f)drop=.45f;
-     p=.29f*grain+.24f*edge+.18f*body+drop*Sin(13200*t);break;
-    case Cue.Foundry: p=.28f*body+.19f*grain+.16f*Sin(2*PI*60*t)+.11f*Sin(2*PI*121*t)*Cos(t*PI);break;
-    default: p=(.36f*body+.13f*grain)*(.72f+.2f*Sin(PI*t)+.08f*Sin(4*PI*t));
-     if(cue==Cue.Blizzard)p+=.11f*Sin(2*PI*390*t+11*Sin(PI*t))*gust+.18f*grain;break;
    }
-   if(!loop){
+   {
     if(i>1392)p+=samples[i-1393]*.14f;
     if(i>2351)p+=samples[i-2352]*.084f;
    }
@@ -83,34 +83,64 @@ public partial class NightRun {
   if(!sound)return;
   muted=PlayerPrefs.GetInt(Key+"Muted",0)==1;
   clips=new AudioClip[lengths.Length];for(int i=0;i<clips.Length;i++)clips[i]=RenderCue((Cue)i);
-  voices=new AudioSource[12];
-  for(int i=0;i<voices.Length;i++){
-   var source=gameObject.AddComponent<AudioSource>();source.playOnAwake=false;source.spatialBlend=0;voices[i]=source;
+  voices=new AudioSource[16];
+  for(int i=0;i<voices.Length;i++)voices[i]=Channel(false);
+  for(int i=0;i<beds.Length;i++)beds[i]=Channel(true);
+  for(int d=0;d<4;d++){
+   for(int j=0;j<3;j++)tracks[d*3+j]=Resources.Load<AudioClip>("Score/"+layers[j]+d);
+   for(int k=0;k<5;k++)surfaces[d*5+k]=Resources.Load<AudioClip>("ScoreFX/"+(k<3?"foot"+d+"_"+k:k==3?"touch"+d:"skid"+d));
   }
-  atmosphere=sound;atmosphere.loop=true;atmosphere.spatialBlend=0;
+ }
+ AudioSource Channel(bool loop){
+  var src=gameObject.AddComponent<AudioSource>();
+  src.playOnAwake=false;src.spatialBlend=0;src.loop=loop;src.volume=0;return src;
  }
  void Mix(){
-  if(!atmosphere||clips==null)return;
+  if(voices==null)return;
   if(atmos!=level){
-   atmos=level;atmosphere.clip=clips[(int)Cue.Wind+level];atmosphere.volume=0;atmosphere.Play();
+   atmos=level;group=3-group;
+   double start=AudioSettings.dspTime+.1;
+   for(int i=0;i<3;i++){
+    var src=beds[group+i];src.Stop();src.volume=0;src.clip=tracks[level*3+i];
+    if(src.clip)src.PlayScheduled(start);
+   }
   }
-  atmosphere.volume=MoveTowards(atmosphere.volume,muted?0:ambientLevel*(paused?.03f:Front?.067f:.125f),Time.unscaledDeltaTime*.32f);
+  float mood=paused?.23f:Front?.68f:won||death>0?.54f:1;
+  float combat=Front||won||death>0?0:Clamp01(Max(fight,closeUp)*1.6f);
+  for(int i=0;i<6;i++){
+   var src=beds[i];int part=i%3;
+   float gain=part==2?ambientLevel*.23f:musicLevel*(part==1?.205f*combat:.36f-.045f*combat);
+   bool live=i-part==group;
+   src.volume=muted?0:MoveTowards(src.volume,live?gain*mood:0,Time.unscaledDeltaTime*(live?.42f:.52f));
+   if(!live&&src.volume==0&&src.clip){src.Stop();src.clip=null;}
+  }
  }
  void ToggleAudio(){
   muted=!muted;PlayerPrefs.SetInt(Key+"Muted",muted?1:0);PlayerPrefs.Save();
   if(voices!=null)foreach(var src in voices)src.Stop();
-  if(atmosphere)atmosphere.volume=0;Play(Cue.Select,.32f);
+  foreach(var src in beds)if(src)src.volume=0;Play(Cue.Select,.32f);
+ }
+ void Emit(AudioClip clip,float volume,float pan,bool pitch){
+  if(!clip||voices==null||muted||effectsLevel<=0)return;
+  var src=voices[voice++%voices.Length];src.Stop();src.clip=clip;
+  src.pitch=pitch?.94f+(float)variation.NextDouble()*.12f:1;
+  src.panStereo=Clamp(pan,-.76f,.76f);src.volume=volume*effectsLevel;src.Play();
  }
  void Play(Cue cue,float volume=.6f,float pan=0){
   if(muted||voices==null||clips==null)return;
-  AudioSource src=voices[voice++%voices.Length];src.Stop();src.clip=clips[(int)cue];
-  src.pitch=cue==Cue.Finish||cue==Cue.Pickup||cue==Cue.Checkpoint?1:.925f+(float)variation.NextDouble()*.15f;
-  src.panStereo=Clamp(pan,-.76f,.76f);src.volume=volume*effectsLevel;src.Play();
+  AudioClip clip=null;
+  int material=deck!=0||onWall||y>Floor(x)+.7f&&ground?2:level;
+  if((int)cue<4){
+   footIndex=(footIndex+1+variation.Next(2))%3;
+   clip=surfaces[material*5+footIndex];volume*=.77f;
+  }else if(cue==Cue.Land||cue==Cue.Slide)clip=surfaces[material*5+(cue==Cue.Land?3:4)];
+  else if(cue==Cue.Jump||cue==Cue.Grip)effects.TryGetValue(cue==Cue.Jump?"spring":"grasp",out clip);
+  Emit(clip?clip:clips[(int)cue],volume,pan,cue!=Cue.Finish&&cue!=Cue.Pickup&&cue!=Cue.Checkpoint);
  }
  Cue StepSound=>level==1?Cue.Wet:level==2?Cue.Steel:level==3?Cue.Snow:Cue.Step;
  void StopAudio(){
-  if(atmosphere){atmosphere.Stop();atmosphere.clip=null;}
-  if(voices!=null)foreach(var v in voices)if(v)Release(v);
+  foreach(var src in beds)if(src){src.Stop();Release(src);}
+  if(voices!=null)foreach(var v in voices)if(v){v.Stop();Release(v);}
   voices=null;atmos=-1;
  }
 }

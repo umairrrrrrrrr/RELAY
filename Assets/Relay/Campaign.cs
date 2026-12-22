@@ -64,7 +64,7 @@ public partial class NightRun {
  int Weapon=>page==Page.Shop&&selected>=4&&selected<8?selected:weapon;
  int Kit=>page==Page.Shop&&selected>=8?selected:kit;
  float Wind=>.58f-level*.065f;
- float Reach=>weapon==5&&ground&&combo!=3?2.33f:1.92f;
+ float Reach=>technique==1&&hit>0?1.54f:technique==2&&hit>0?2.12f:technique==3&&hit>0?1.85f:weapon==5&&ground&&combo!=3?2.33f:1.92f;
  float StartX(int i)=>(roofs[i].b+roofs[i+1].a)*.5f;
  // Alternate the pickup line to reward earlier jumps and slide launches.
  float StartY(int i)=>level==3&&i==roofs.Length-2?3.25f:Max(roofs[i].h,roofs[i+1].h)+(level>0&&i%2==1?2.33f:1.55f);

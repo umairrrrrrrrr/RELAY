@@ -86,10 +86,10 @@ public partial class NightRun {
   foreach(float a in route.coils){
    float h=Floor(a);
    Grad(a-.83f,h,1.66f,.76f,Hex(0xff2337,.67f),Hex(0xea3245,0));
-   Rect(a-.81f,h,1.62f,.134f,black);Glow(a,h+.26f,1.24f,.52f,Hex(0xff2614,.44f));
+   Spikes(a,h,1.62f,.37f,9);Glow(a,h+.26f,1.24f,.52f,Hex(0xff2614,.44f));
    for(int i=0;i<9;i++){
     float p=a-.77f+i*.189f;
-    Line(new(p,h+.09f),new(p,h+.37f),.126f,red,.028f);
+    Oval(new(p,h+.34f),.033f,.042f,sun);
     if(i<8)Line(new(p,h+.32f+.075f*Sin(clock*30+i)),new(p+.189f,h+.32f+.075f*Sin(clock*30+i+1)),.024f,sun);
    }
   }

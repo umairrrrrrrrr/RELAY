@@ -18,6 +18,7 @@ public partial class NightRun {
  void Text(float a,float b,string s,int size,C c,int align=0,bool bold=true){
   if(Event.current.type!=EventType.Repaint)return;
   type.fontSize=Max(6,RoundToInt(size*scale));type.normal.textColor=c;
+  // Barlow Condensed for headings, Barlow SemiBold for labels and readings.
   type.font=bold&&size>=20?display:bodyFont;type.fontStyle=FontStyle.Normal;
   type.alignment=align==0?TextAnchor.MiddleLeft:align==1?TextAnchor.MiddleCenter:TextAnchor.MiddleRight;
   GUI.Label(Area(a-align*540,b-size*.85f,1080,size*1.7f),s,type);
@@ -97,7 +98,7 @@ public partial class NightRun {
  void Home(){if(page==Page.Routes){Lobby();return;}
   // Keep the art visible on ultrawide displays and under the transparent fade.
   Atmosphere(false);Box(-2000,-900,5000,985,Hex(0x080c16,.48f));Box(47,84,1182,1,Hex(0xd9eeff,.22f));
-  Emblem(47,29,Accent);Text(103,42,"R E L A Y",24,paper);
+  Emblem(47,29,Accent);Text(103,42,"RELAY",24,paper);
   for(int i=0;i<4;i++){
    float a=245+i*146;
    bool active=(int)page==(i==2?4:i);
@@ -151,8 +152,19 @@ public partial class NightRun {
   if(Button(50,563,498,current?"EQUIPPED":Own(selected)?"EQUIP":"BUY & EQUIP     /     "+prices[selected]+" CR",!current)&&!current)Equip();
   Text(50,653,toastTime>0?toast:"Arrow keys    Browse       Enter    Equip       Esc    Back",17,toastTime>0?Accent:mutedText);
  }
+ void Technique(float row,string icon,string key,string name,string desc){
+  Icon(icon,676,row-17,34,Accent);Text(726,row,key,15,Accent);
+  Text(865,row-11,name.ToUpperInvariant(),22,paper);Text(865,row+14,desc,16,mutedText);
+ }
  void GuideUI(){
-  Text(50,140,"Field manual",43,paper);
+  Text(50,140,"FIELD MANUAL",43,paper);
+  Box(663,108,561,441,Hex(0x080e1b,.87f));
+  Text(674,140,"STREET TECHNIQUES",26,Accent);
+  Technique(204,"fist","I","Uppercut","Lift a guard at close range.");
+  Technique(282,"boot-kick","L","Push kick","Break guard and create distance.");
+  Technique(360,"fulguro-punch","O","Driving cross","Spend 15 Flow for a heavy body shot.");
+  Technique(438,"chevrons-right","CTRL + SPACE","Springboard","Launch from a crate, shutter or deck.");
+  Technique(510,"wind","CTRL","Vault rebound","Hold through a vault to leap forward.");
   for(int i=0;i<keys.Length;i++){
    float h=194+i*39;
    Plate(50,h-16,128,32,panel);Text(114,h,keys[i],15,Accent,1);Text(195,h,help[i],17,paper,0,false);

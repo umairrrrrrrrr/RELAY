@@ -14,6 +14,8 @@ public partial class NightRun : MonoBehaviour {
  }
  class Guard {
   public int pressure;public Style style;public bool rear,followUp;public float recovery;
+  public int fallSide;
+  public float lift;
   public float x,home,y,wind,wait,recoil,impactX,stun,flash,step,walk,fall;
   public bool braced;public int hp,maxHP,dir=-1;
  }
@@ -70,9 +72,9 @@ public partial class NightRun : MonoBehaviour {
  void Spawn(){
   hanging=false;releaseLock=holdTime=0;arrival=flight=0;boostTimer=0;ResetFork();ClearPowers();x=posts[stage];y=Floor(x);cam=x+3.35f;camY=y+1.65f;
   v=vy=follow=vertical=phase=stride=air=lean=land=buffer=slide=parry=cool=stun=safe=hit=chain=dash=freeze=shake=notice=launch=mantle=death=0;
-  struck=slideHit=false;dive=queuedSlide=queuedBlock=queuedBoost=false;attackBuffer=shock=tokenTime=0;
+  ResetMotion();struck=slideHit=false;dive=queuedSlide=queuedBlock=queuedBoost=false;attackBuffer=shock=tokenTime=0;
   closeUp=fight=0;airKick=false;life=5;dir=1;streak=combo=0;ground=true;grace=.12f;flow=35;
-  foreach(var g in foes){g.rear=g.followUp=false;g.recovery=0;g.x=g.home;g.y=Floor(g.x);g.recoil=g.stun=g.wind=g.walk=g.flash=0;g.wait=.4f;g.fall=g.hp<=0?1:0;}
+  foreach(var g in foes){g.lift=0;g.fallSide=0;g.rear=g.followUp=false;g.recovery=0;g.x=g.home;g.y=Floor(g.x);g.recoil=g.stun=g.wind=g.walk=g.flash=0;g.wait=.4f;g.fall=g.hp<=0?1:0;}
  }
  void Note(string s){notice=1.15f;message=s;}
  void Gain(int n,string s){chargeMeter=Min(100,chargeMeter+Clamp(n*.45f,6,24)*(kit==9?1.25f:1));streak++;score+=n*Min(streak,5);flow=Min(100,flow+n*.45f);Note(s);}
@@ -84,7 +86,7 @@ public partial class NightRun : MonoBehaviour {
   if(safe>0||dash>0||death>0)return;
   if(barrier>0){barrier=0;safe=.55f;Burst(x,y+1,16,ice);Fx("block",.58f);Note("ABSORBED");return;}
   wounds++;life=Max(0,life-damage);streak=0;flow=Max(0,flow-15);stun=.3f;safe=1.1f;shake=.084f;v=side*4;hit=slide=0;
-  Burst(x,y+1,15,red);Fx("hurt",.78f,0,true);Note("HIT");if(life<=0){
+  Spray(x,y+1.12f,y,side,10);Fx("hurt",.59f,0,true);Note("HIT");if(life<=0){
    if(kit==11&&!savedByKit){savedByKit=true;life=1;safe=1.8f;Burst(x,y+1,18,ice);Fx("block",.45f);Note("FAILSAFE");}
    else death=.64f;
   }
@@ -101,9 +103,10 @@ public partial class NightRun : MonoBehaviour {
    }
   }else if(g.hp<=0){g.wind=0;burstTime=0;Fx("finish",.28f);}
   float old=g.x;g.impactX=g.x;g.x=GuardStep(g,g.x+side*(damage==1?.36f:.7f));g.recoil+=g.x-old;
+  React(g,side,damage);
   if(weapon==7)flow=Min(100,flow+9);
-  freeze=damage>1?.052f:.039f;shake=damage>1?.088f:.047f;Contact(g,damage);Burst(g.impactX-side*.13f,g.y+1.26f,17,gold);
-  Gain(g.hp<=0?70:22,g.hp<=0?"TAKEDOWN":dash>0?"PHASE STRIKE":slide>0?"SWEEP":!ground?"FLYING KICK":combo==3?"ROUNDHOUSE":"STRIKE");
+  freeze=damage>1?.052f:.039f;shake=damage>1?.088f:.047f;Contact(g,damage);Burst(g.impactX-side*.13f,g.y+1.26f,5,gold);
+  Gain(g.hp<=0?70:22,g.hp<=0?"TAKEDOWN":dash>0?"PHASE STRIKE":slide>0?"SWEEP":!ground?"FLYING KICK":hit>0&&technique!=0?moves[technique]:combo==3?"ROUNDHOUSE":"STRIKE");
  }
  float GuardStep(Guard g,float target){
   if(arena&&!Boss(g))return Clamp(target,Fork+30.2f,End-.4f);
@@ -115,7 +118,7 @@ public partial class NightRun : MonoBehaviour {
  }
  void Traverse(float a,float b,bool climb){
   fromX=x;fromY=y;toX=a;toY=b;high=climb;duration=climb?.62f:.45f;mantle=duration;
-  hit=slide=dash=0;vy=0;ground=false;Play(Cue.Jump,.39f);if(a>furthest&&a>lastClimb+.08f){lastClimb=a;if(kit==10)flow=Min(100,flow+12);Gain(24,climb?"LEDGE CATCH":"SPEED VAULT");}
+  hit=slide=dash=0;vy=0;ground=false;if(!climb)Fx("vault",.4f);if(a>furthest&&a>lastClimb+.08f){lastClimb=a;if(kit==10)flow=Min(100,flow+12);Gain(24,climb?"LEDGE CATCH":"SPEED VAULT");}
  }
  void PauseRun(){
   paused=true;focus=0;attackBuffer=buffer=0;
@@ -142,7 +145,8 @@ public partial class NightRun : MonoBehaviour {
   if(page!=Page.Run||expired||won||paused||k.rKey.wasPressedThisFrame||k.escapeKey.wasPressedThisFrame){MenuInput(k,dt);return;}
   int move=(k.dKey.isPressed||k.rightArrowKey.isPressed?1:0)-(k.aKey.isPressed||k.leftArrowKey.isPressed?1:0);
   bool jump=k.spaceKey.wasPressedThisFrame,low=k.sKey.wasPressedThisFrame||k.downArrowKey.wasPressedThisFrame;
-  bool attack=k.jKey.wasPressedThisFrame,block=k.kKey.wasPressedThisFrame,boost=k.leftShiftKey.wasPressedThisFrame;
+  int input=k.iKey.wasPressedThisFrame?1:k.lKey.wasPressedThisFrame?2:k.oKey.wasPressedThisFrame?3:0;
+  bool attack=input!=0||k.jKey.wasPressedThisFrame,block=k.kKey.wasPressedThisFrame,boost=k.leftShiftKey.wasPressedThisFrame;
   started|=move!=0||jump||attack||low||boost;
   if(started){
    elapsed+=Time.unscaledDeltaTime;
@@ -151,12 +155,12 @@ public partial class NightRun : MonoBehaviour {
     if(bank<=0){expired=true;Play(Cue.Collapse);return;}
    }
   }
-  if(attack)attackBuffer=.17f;
+  if(attack){pending=input;attackBuffer=.17f;}
   queuedSlide|=low;queuedBlock|=block;queuedBoost|=boost;
   if(k.xKey.wasPressedThisFrame)Signature();if(k.qKey.wasPressedThisFrame)Power(0);
   if(k.eKey.wasPressedThisFrame)Power(1);
   if(k.fKey.wasPressedThisFrame)Power(3);
-  climbInput=k.wKey.isPressed||k.upArrowKey.isPressed;if(jump){buffer=.16f;if(!onWall&&!ground&&grace<=0&&(flight<=0||flight>.16f)&&vy>=-4.8f&&mantle<=0&&(vy>=0||y-Floor(x)>.78f))Power(2);}
+  springInput=k.leftCtrlKey.isPressed;climbInput=k.wKey.isPressed||k.upArrowKey.isPressed;if(jump){buffer=.16f;if(!onWall&&!ground&&grace<=0&&(flight<=0||flight>.16f)&&vy>=-4.8f&&mantle<=0&&(vy>=0||y-Floor(x)>.78f))Power(2);}
   if(freeze>0){freeze-=dt;return;}
   int steps=Max(1,CeilToInt(dt*120));
   for(int i=0;i<steps&&!won;i++){
@@ -173,13 +177,13 @@ public partial class NightRun : MonoBehaviour {
   land=.26f;
  }
  void Tick(float dt,int move,bool low,bool attack,bool block,bool boost){
-  clock+=dt;Dec(ref boostTimer,dt);AdvanceSkills(dt);Dec(ref burstTime,dt);
+  clock+=dt;StepMotion(dt);Dec(ref boostTimer,dt);AdvanceSkills(dt);Dec(ref burstTime,dt);
   furthest=Max(furthest,x);Dec(ref launch,dt);Dec(ref notice,dt);Dec(ref shake,dt);Dec(ref safe,dt);Dec(ref stun,dt);Dec(ref hit,dt);Dec(ref chain,dt);
   Dec(ref parry,dt);Dec(ref cool,dt);Dec(ref dash,dt);Dec(ref slide,dt);Dec(ref buffer,dt);Dec(ref land,dt);
   for(int i=sparks.Count-1;i>=0;i--){var p=sparks[i];p.time-=dt;p.u.y-=14*dt;p.p+=p.u*dt;if(p.time<0)sparks.RemoveAt(i);else sparks[i]=p;}
   if(death>0){death-=dt;if(death<=0){if(arena){EndArena(false);return;}falls++;Spawn();Note("RECONNECTED");}return;}
   if(arena&&!started)return;
-  if(arena&&rest>0){Dec(ref rest,dt);foreach(var down in foes)down.fall=Min(1,down.fall+dt*3);if(rest<=0){if(round==5)EndArena(true);else StartRound();}return;}
+  if(arena&&rest>0){Dec(ref rest,dt);foreach(var down in foes)FallStep(down,dt);if(rest<=0){if(round==5)EndArena(true);else StartRound();}return;}
   BeforeFork(dt,move);float oldY=y;Dec(ref releaseLock,dt);
   if(onWall)WallStep(dt,move);else if(low&&LowerAtEdge(move)){}else if(hanging&&HangStep(dt,move,low)){}else if(mantle>0){
    if(!high&&buffer>0&&mantle>duration*.56f&&Abs(toY-fromY)<.1f){
@@ -191,21 +195,22 @@ public partial class NightRun : MonoBehaviour {
    if(!high&&toY>fromY+.5f)x=MoveTowards(x,toX,Abs(toX-x)*Min(1,dt/Max(dt,before)));
    else x=Lerp(fromX,toX,travel);
    y=high?Lerp(fromY,toY,Ease((t-.185f)/.69f))+.14f*Sin(PI*Clamp01((t-.185f)/.815f)):Lerp(fromY,toY,Ease((t-.09f)*1.63f))+Sin(PI*t)*.71f*Ease((1-t)*3.4f);
-   if(mantle==0){ground=true;SettleFeet(high?3:5);v=move==0?0:dir*Speed;Play(StepSound,.49f);}
+   if(!high&&springInput&&move==dir&&toY<=fromY+.1f&&t>=.46f){mantle=0;Spring(true);}else if(mantle==0){ground=true;SettleFeet(high?3:5);v=move==0?0:dir*Speed;Play(StepSound,.49f);}
   }else{
    if(ground)grace=.11f;else Dec(ref grace,dt);
    if(stun<=0){
     if(move!=0&&slide<=0&&dash<=0&&hit<=0)dir=move;
     if(block&&cool<=0&&slide<=0){parry=weapon==6?.32f:.24f;cool=.56f;Play(Cue.Punch,.32f);}
-    if(boost&&flow>=30&&dash==0&&!UnderGate){flow-=30;dash=.18f;vy=0;slide=0;Play(Cue.Rush);Note("PHASE");}
-    if(low&&!ground&&!dive&&dash==0&&grace<=0){dive=true;vy=-15;Play(Cue.Rush,.52f);}
+    if(boost&&flow>=30&&dash==0&&!UnderGate){flow-=30;dash=.18f;wake=.39f;wakeDir=dir;wakeX=x;wakeY=y+.88f;vy=0;slide=0;Play(Cue.Rush);Note("PHASE");}
+    if(low&&!ground&&!dive&&dash==0&&grace<=0){dive=true;vy=-15;Fx("dive",.46f);}
     if(low&&ground&&slide<=0&&buffer<=0&&dash<=0){slide=.72f;slideHit=false;Play(Cue.Slide);}
     if(buffer>0&&grace>0&&!UnderGate&&dash<=0){
      if(slide>0){slide=0;launch=.32f;Note("SLIDE LAUNCH");Play(Cue.Rush,.38f);}
-     vy=10.1f;if(!AimClimb(move))TargetJump(move);ground=false;buffer=grace=0;Play(Cue.Jump);Burst(x,y,6,gold);
+     if(springInput&&ground&&(deck!=0||y>Floor(x)+.75f))Spring(false);
+     else{vy=10.1f;if(!AimClimb(move))TargetJump(move);ground=false;buffer=grace=0;Play(Cue.Jump);Burst(x,y,6,gold);}
     }
-    if(attack&&hit<.09f&&slide<=0&&dash<=0){
-     airKick=!ground;attackBuffer=0;combo=chain>0?combo%3+1:1;hit=.34f;chain=.7f;struck=false;Play(airKick||combo==3?Cue.Kick:weapon==5?Cue.Baton:Cue.Punch);
+    if(attack&&hit<.09f&&slide<=0&&dash<=0&&recoveryLock<=0){
+     BeginAttack();
      float nearest=Reach+.12f;foreach(var g in foes)if(g.hp>0&&Abs(g.y-y)<1.7f&&Abs(g.x-x)<nearest){nearest=Abs(g.x-x);dir=g.x>x?1:-1;}
     }
     v=MoveTowards(v,move*Speed*(runner==0&&boostTimer>0?1.14f:1),dt*(ground?40:move*v<0?32:21));
@@ -255,7 +260,8 @@ public partial class NightRun : MonoBehaviour {
   int live=0;
   foreach(var g in foes){
    g.recoil*=Exp(-24*dt);
-   if(g.hp<=0){g.fall=Min(1,g.fall+dt*2.6f);continue;}
+   if(g.hp<=0){FallStep(g,dt);continue;}
+   Dec(ref g.lift,dt);
    live++;float diff=x-g.x,dist=Abs(diff);
    if(dist<2.85f&&Abs(g.y-y)<1.54f)engaged=true;
    Dec(ref g.stun,dt);Dec(ref g.wait,dt);Dec(ref g.flash,dt);
@@ -271,7 +277,7 @@ public partial class NightRun : MonoBehaviour {
      Fx("block",.45f);Burst(g.x,g.y+1,6,ice);Note("GUARD UP");
     }else if(g.braced&&ground&&combo!=3&&drive<=0){
      g.braced=false;g.recoil-=.105f;Fx("block",.51f);Burst(g.x,g.y+1.25f,10,ice);Note("GUARD BROKEN");
-    }else{if(combo==3)g.pressure=0;Strike(g,airKick||combo==3?2:1,dir);if(arena&&ground&&drive<=0&&combo!=3)g.pressure++;}
+    }else{if(combo==3)g.pressure=0;Strike(g,technique==3?3:airKick||combo==3||technique==1?2:1,dir);if(arena&&ground&&drive<=0&&combo!=3)g.pressure++;}
    }
   }
   fight=MoveTowards(fight,engaged?1:0,dt*6);
