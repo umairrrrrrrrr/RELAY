@@ -1,5 +1,7 @@
 # RELAY
 
+**[Download RELAY for Windows x64 (117 MB)](https://github.com/umairrrrrrrrr/RELAY/releases/download/v1.0.0/RELAY-Precision-Windows.zip)** · [Release notes](https://github.com/umairrrrrrrrr/RELAY/releases/latest)
+
 **A single-player parkour and combat game for Windows x64 by Muhammad Umair Sheikh.**
 
 Race across rooftops, fight through patrols and defeat the district boss to open the extraction lift. The campaign covers **857 metres across four districts**. Near each finish, choose between a slide under the steps and a wall run toward a moving platform. Each route has its own reward.
@@ -18,9 +20,11 @@ Race across rooftops, fight through patrols and defeat the district boss to open
 
 ## Play on Windows
 
-The Windows game runs offline with a keyboard. If you have **RELAY-Precision-Windows.zip**, extract the entire archive, open **RelayPrecision** and run **Relay.exe**. Keep the executable beside Relay_Data, UnityPlayer.dll and the other libraries. Unity is only required to build from source.
+1. [Download RELAY-Precision-Windows.zip](https://github.com/umairrrrrrrrr/RELAY/releases/download/v1.0.0/RELAY-Precision-Windows.zip) from GitHub Releases. Choose the game ZIP under **Assets** if you open the release page.
+2. Right-click the ZIP and select **Extract All**. Use a folder you can write to on the PC.
+3. Open **RelayPrecision** and double-click **Relay.exe**. Keep the executable beside Relay_Data, UnityPlayer.dll and the other libraries.
 
-The repository contains the Unity project. The original v0.1.0 release predates these controls and districts. To play the current code without the separate Windows package, follow the build steps below.
+The game runs offline with a keyboard. You only need Unity to build from source.
 
 At the home screen, use **A / D** to choose a district, **C** to change runner and **V** to cycle modes. Press **Enter** to start. Press **H** for the field manual or **O** for settings. Saves and unlocks are local to the Windows profile.
 
