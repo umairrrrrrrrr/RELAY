@@ -12,7 +12,9 @@ Choose **Kira** for speed, **Vale** for defense or **Rook** for close-range crow
 
 ![Combat and boss encounters](Media/Signal-Combat.jpg)
 
-Move with A / D, jump with Space, slide with S and hold toward a ledge to climb. Press J to strike, K to counter and Left Shift to dash. Press X when your signature power is ready. Press I for an uppercut, L for a push kick and O for a driving cross (15 Flow). Hold Left Ctrl through a vault to rebound or press Left Ctrl + Space on an obstacle to spring off it.
+Move with A / D, jump with Space and slide with S. Jump up the three steps or slide under the first one. Jump close to a shutter or striped barricade to grab either edge. Hold toward it to climb or release movement to hang.
+
+Press **J** for punches (jab, cross, uppercut), **K** for kicks (roundhouse, push kick) and **L** just before impact to counter. In the air, J punches and K kicks. Left Shift dashes and X activates your signature power when charged.
 
 Each district has original music, a combat percussion layer and its own ambience. Adjust each mix in Settings. [Audio source and rendering instructions](Tools/Audio).
 

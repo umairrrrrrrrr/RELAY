@@ -3,35 +3,31 @@ using static UnityEngine.Mathf;
 using V=UnityEngine.Vector2;
 namespace Relay {
 public partial class NightRun {
- bool springInput;
- int technique,pending,wakeDir;
- float recoveryLock,springTime,wake,wakeX,wakeY;
- static readonly string[] moves={"","UPPERCUT","PUSH KICK","DRIVING CROSS"};
+ bool kickRequested,kicking;
+ int technique,wakeDir;
+ float recoveryLock,wake,wakeX,wakeY;
+ static readonly string[] moves={"","UPPERCUT","PUSH KICK"};
  struct Drop {public V pos,velocity; public float floor,life,radius;}
  readonly Drop[] drops=new Drop[64];
  int nextDrop;
  void ResetMotion(){
-  springInput=false;pending=technique=nextDrop=0;recoveryLock=springTime=wake=0;
+  kickRequested=kicking=false;technique=nextDrop=0;recoveryLock=wake=0;
   System.Array.Clear(drops,0,drops.Length);
  }
  void BeginAttack(){
-  airKick=!ground;
-  technique=ground?pending:0;pending=0;attackBuffer=0;
-  if(technique==3&&flow<15){technique=0;Note("NEED 15 FLOW");return;}
-  if(technique==3)flow-=15;
-  combo=technique==0?(chain>0?combo%3+1:1):technique==2?3:technique==3?2:1;
-  hit=.34f;chain=technique==0?.7f:0;struck=false;
-  recoveryLock=technique==1?.43f:technique==2?.51f:technique==3?.57f:0;
-  Fx(airKick||combo==3?"fly":Armament+"Air",technique==0?.39f:.49f,dir*.09f);
- }
- void Spring(bool vault){
-  springTime=.49f;launch=.25f;ground=false;deck=0;
-  buffer=grace=flight=slide=0;vy=vault?9.85f:11.65f;v=dir*(Speed+1.5f);
-  Fx("wall",.39f);Play(Cue.Jump,.3f);Note(vault?"VAULT REBOUND":"SPRINGBOARD");
+  // Changing attack keys starts the other sequence. Air attacks finish the chain.
+  bool link=chain>0&&ground&&kicking==kickRequested;
+  kicking=kickRequested;kickRequested=false;attackBuffer=0;
+  airKick=kicking&&!ground;
+  combo=kicking?3:link?combo+1:1;
+  technique=kicking?(link?2:0):(combo==3?1:0);
+  hit=.34f;chain=ground&&technique==0?.74f:0;struck=false;
+  recoveryLock=technique==1?.37f:technique==2?.47f:kicking?.31f:0;
+  Fx(kicking?"fly":Armament+"Air",technique==0?.39f:.49f,dir*.09f);
  }
  void React(Guard g,int side,int damage){
   bool direct=hit>0&&dash<=0&&slide<=0&&!airKick&&parry<=0;
-  float height=direct&&technique==3?.97f:slide>0?.45f:direct&&technique==1?1.49f:1.26f;
+  float height=slide>0?.45f:direct&&technique==1?1.49f:1.26f;
   Spray(g.impactX-side*.11f,g.y+height,g.y,side,damage>1?14:8);
   if(g.hp<=0){
    g.fallSide=side;g.dir=-side;g.walk=0;g.recovery=0;g.lift=0;
@@ -61,7 +57,7 @@ public partial class NightRun {
   }
  }
  void StepMotion(float dt){
-  Dec(ref recoveryLock,dt);Dec(ref springTime,dt);Dec(ref wake,dt);
+  Dec(ref recoveryLock,dt);Dec(ref wake,dt);
   if(hit<=0)technique=0;
   for(int i=0;i<drops.Length;i++){
    ref Drop d=ref drops[i];if(d.life<=0)continue;

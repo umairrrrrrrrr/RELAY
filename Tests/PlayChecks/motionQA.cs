@@ -22,7 +22,7 @@ foreach(float a in coils)if(x>a-2.8f&&x<a-2.5f)jump=true;
 var stations=(float[])ty.GetProperty("Stations",flags).GetValue(r);foreach(float a in stations)if(l==2&&x>a-2.65f&&x<a-2.35f)jump=true;float p=x-fork; S("climbInput",lane==2);if(lane==1&&((p>5.25f&&p<5.45f)||(p>15.25f&&p<15.45f)))jump=true;
 if((bool)G("onWall"))wall++;if((int)G("deck")==1){ridden++;if(p>15.5f&&p<15.75f)jump=true;}
 if(jump)S("buffer",.16f);
-bool low=false;foreach(float a in gates)if(x>a-2.25f&&x<a-2)low=true;
+bool low=lane==1&&p>.46f&&p<.74f;foreach(float a in gates)if(x>a-2.25f&&x<a-2)low=true;
 foreach(float a in stations)if((l==1||l==3)&&x>a-2.17f&&x<a-1.96f)low=true;bool boost=false;foreach(float a in walls)if(a-x<1.5f&&a>x)boost=true;
 int move=1;bool attack=false;
 foreach(var g in (System.Array)G("foes")){

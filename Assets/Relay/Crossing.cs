@@ -18,7 +18,7 @@ public partial class NightRun {
  void BeforeFork(float dt,int move){
   if(deck==1&&ground){x+=RailX-railLast;y=RailY;}
   railLast=RailX;
-  if(!onWall&&climbInput&&deck==0&&ground&&move>0&&stun<=0&&slide<=0&&dash<=0&&x>=Fork+2&&x<=Fork+5){
+  if(!onWall&&climbInput&&!UnderStep&&deck==0&&ground&&move>0&&stun<=0&&slide<=0&&dash<=0&&x>=StepStart(3)-.38f&&x<=Fork+5){
    onWall=true;ground=false;dir=1;grace=buffer=hit=0;
    Fx("wall",.52f);Note("WALL RUN");
   }
@@ -36,10 +36,26 @@ public partial class NightRun {
  // The wall-run ribs are scenery. Render and collide with the same three ledges.
  const float StepWidth=2.74f;
  float StepCenter(int id)=>Fork+3.14f+(id-3)*2.82f;
- float DeckTop(int id)=>id==1?RailY:BaseY+(id==2?4.48f:id==3?1.12f:id==4?1.96f:3.22f);
+ float DeckTop(int id)=>id==1?RailY:BaseY+(id==2?4.48f:id==3?1.12f:id==4?2.18f:3.22f);
+ float StepStart(int id)=>StepCenter(id)-StepWidth*.5f;
+ const float StepSkin=.2f;
+ bool UnderStep=>!arena&&deck==0&&y<BaseY+.1f&&Abs(x-StepCenter(3))<StepWidth*.5f+StepSkin-.001f;
+ // Block both faces of a tread until feet clear it. A slide fits the first
+ // opening. The next two leave headroom for the street route.
+ void StopAtStep(ref float next){
+  if(arena||onWall||Abs(x-Fork-6)>5.6f||next==x)return;
+  int heading=next>x?1:-1;
+  for(int id=3;id<=5;id++){
+   float top=DeckTop(id);
+   if(y>=top-.035f||y+(slide>0?.81f:1.84f)<=top-.24f)continue;
+   float edge=StepCenter(id)-heading*(StepWidth*.5f+StepSkin);
+   if((x-edge)*heading>.001f||(next-edge)*heading<=0)continue;
+   next=edge;v=0;
+  }
+ }
  bool AimClimb(int move){
   float a=x-Fork;
-  if(move<0||a<-.95f||a>10.32f||launch>0||arena)return false;
+  if(move<0||a<-.95f||a>10.32f||arena)return false;
   int next;
   if(deck>=3)next=deck+1;
   else if(a<=5.2f&&y<BaseY+.1f)next=a<=2.65f?3:4;
@@ -47,8 +63,10 @@ public partial class NightRun {
   // Aim inside the moving deck's full travel range. Keep reverse input free to cancel.
   float goal=next==6?Fork+12.75f:StepCenter(next)+.12f;
   float rise=(next==6?BaseY+4.69f:DeckTop(next))-y;
-  if(rise<=0||rise>2.04f||goal<=x)return false;
-  aimX=goal;hopOrigin=x;jumpHeading=1;
+  if(rise<=0||rise>2.2f||goal<=x)return false;
+  // A jump immediately outside the low opening can rejoin the stair route.
+  // Beyond the second lip the normal slide launch clears the first spike bed.
+  launch=0;aimX=goal;hopOrigin=x;jumpHeading=1;
   flight=flightDuration=Clamp((goal-x)/Speed,.54f,.70f);
   vy=rise/flight+12*flight+.14f;
   return true;
@@ -87,7 +105,7 @@ public partial class NightRun {
  }
  Guard Chief=>foes[foes.Length-1];
  static readonly string[] calls={"RAM","SIREN","KILN","RIME"};
- static readonly string[] warns={"K  PARRY    /    CHARGE","S  SLIDE    /    BEAM","SPACE  JUMP    /    SLAM","MOVE    /    ICE SPIKES"};
+ static readonly string[] warns={"L  PARRY    /    CHARGE","S  SLIDE    /    BEAM","SPACE  JUMP    /    SLAM","MOVE    /    ICE SPIKES"};
  Color Sigil=>Palette(0xffad48,0xff68ca,0xff5e34,0x80faff);
  float burstTime,lockX,sourceX;
  int attackDir;
@@ -140,7 +158,7 @@ public partial class NightRun {
     }
    }
    for(int id=3;id<=5;id++){
-    float lipX=StepCenter(id)-StepWidth*.5f,top=DeckTop(id);
+    float lipX=StepStart(id),top=DeckTop(id);
     Rect(lipX,top-.24f,StepWidth,.24f,deep);
     Rect(lipX,top-.065f,StepWidth,.065f,ice);
     for(int k=0;k<3;k++){
@@ -149,7 +167,7 @@ public partial class NightRun {
     }
     Rect(lipX+StepWidth-.35f,top-.17f,.24f,.038f,Accent);
    }
-   Rect(a+2,h,3,.09f,Accent);
+   Rect(StepStart(3)-.5f,h,3.5f,.09f,Accent);
    for(int j=0;j<2;j++){
     float center=j==0?RailX:a+22.5f,z=j==0?RailY:h+4.48f,w=j==0?3:2.5f;
     if(j==0){

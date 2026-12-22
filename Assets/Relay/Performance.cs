@@ -24,7 +24,7 @@ public partial class NightRun {
   float attack=hero?1-hit/.34f:guard.wind>0?.31f*Ease((.19f-guard.wind)/.19f):1-.69f*Clamp01(guard.recovery/.23f);
   if(sweep)attack=guard.wind>0?.47f*Clamp01(1-guard.wind/.22f):1-.53f*Clamp01(guard.recovery/.23f);
   if(chief)attack=guard.wind>0?.31f*Ease((.21f-guard.wind)/.21f):1-.69f*Clamp01(burstTime/.29f);if(!hero&&guard.stun>0)attack=1;
-  bool kick=hero&&(airKick||combo==3)||sweep;
+  bool kick=hero&&kicking||sweep;
   float contact=kick?Pulse(attack,.073f,.431f,.555f,.932f):Pulse(attack,.035f,.25f,.384f,.85f);
   float attackLayer=kick?Pulse(attack,0,.32f,.59f,.90f):Pulse(attack,0,.236f,.48f,.82f);
   float parrying=hero?Ease(parry*7):0;
@@ -35,10 +35,8 @@ public partial class NightRun {
   float down=hero?0:guard.fall;
   float buckle=Ease(down*3.8f);
   float collapse=hero?(life<=0?Ease(1-death/.58f):0):Ease((down-.13f)/.48f);
-  float liftOff=hero?Sin(PI*springTime/.49f):0;
   float rise=hero&&technique==1?attackLayer:0;
   float shove=hero&&technique==2?attackLayer:0;
-  float power=hero&&technique==3?attackLayer:0;
   float charge=hero?Sin(PI*dash/.18f):0;
   // Weight transfers quickly onto the lead foot, then releases more gradually.
   float settle=1-land/.26f;
@@ -120,7 +118,7 @@ public partial class NightRun {
   height=Lerp(height,Clamp(m[0].y*.76f,.153f,.228f),slideMix);
   if(role==2)height-=.025f;
   height-=brace*.12f+(sweep?.22f*attackLayer:0);height-=windup*(level==2?.24f:.095f)+climb*.09f; height-=squat*.149f+charge*.077f+stance*(1-pace)*.031f+contact*.029f;
-  height-=buckle*(.37f-.18f*collapse)+.12f*rise*(1-contact)+liftOff*.055f;
+  height-=buckle*(.37f-.18f*collapse)+.12f*rise*(1-contact);
   float leanForward=Lerp(.263f,.12f,near)*contact*(kick?.35f:1);
   P root=new(leanForward-.09f*reel,height,0);
   a.hips.joint.position=World(root);
@@ -130,8 +128,7 @@ public partial class NightRun {
   bend+=windup*(level==0?28:level==2?-16:6);bend+=contact*(kick?-27:11);
   bend=Lerp(bend,high?Lerp(-9,54,Ease(vault*1.7f)):Clamp(Atan2(m[15].x,m[15].y)*Rad2Deg,21,78),plant);
   bend=Lerp(bend,-56+Clamp(m[15].x*40,-6,6),slideMix);
-  bend+=rise*(24-48*contact)+power*16+shove*14+liftOff*16;
-  shoulders+=power*sign*17;
+  bend+=rise*(24-48*contact)+shove*14;
   bend=Lerp(bend,15+7*bounce,collapse);
   if(preview){bend=3+Sin(clock*2)*1.1f;shoulders=3;hipYaw=-6;}
   bend=a.spine=Lerp(a.spine,bend+brace*21,blendable?1-Exp(-31*delta):1);
@@ -209,6 +206,7 @@ public partial class NightRun {
     carried.z=Lerp(carried.z,z*1.5f,.52f);
     if(high){
      carried.x=Lerp(Min(.04f,carried.x),.38f,u);if(hanging)carried.x=-.09f+.055f*Sin(clock*3+side*2);
+     if(objectGrip)carried.y=Max(carried.y,Floor(px)+.095f-py);
      carried.y=Lerp(carried.y,.16f+.24f*Sin(u*PI),u);
     }else if(Abs(px+carried.x*sign-(fromX+toX)*.5f)<.72f)
      carried.y=Max(carried.y,fromY+1.025f-py);
@@ -226,7 +224,6 @@ public partial class NightRun {
    P legPole=P.Lerp(knee-ankle*.5f,new P(.45f,.17f,outward*.05f),.58f);
    legPole=P.Lerp(legPole,P.up+P.forward*z,Max(slideMix,side==1&&kick?contact:0));
    if(shove>0&&side==1)foot=P.Lerp(foot,new P(.53f+.49f*contact,.58f+.31f*contact,z),shove);
-   if(liftOff>0)foot=P.Lerp(foot,new P(side==0?-.54f:.38f,side==0?.55f:.52f,z),liftOff*(1-attackLayer));
    if(buckle>0)foot=P.Lerp(foot,new P(outward*.23f*(1-collapse)+(-.065f+.037f*side)*collapse,.1f+.185f*collapse*side,z),buckle);
    leg.Solve(basis,basePoint,World(foot),Dir(legPole),size,true,pitch,dt);
    if(hero&&Kit==10){
@@ -245,7 +242,7 @@ public partial class NightRun {
    wrist=P.Lerp(wrist,root+new P(side==0?.19f+.32f*wrist.x:Clamp(wrist.x-.31f,-.55f,-.31f),side==0?.159f+.42f*m[ix+6].y:-.056f,z*1.7f),slideMix);
    wrist=P.Lerp(wrist,root+new P(-.395f,.25f,z*1.78f),charge);
    if(vault>0){
-    float edge=high?toX-sign*.83f:toY>fromY+.5f?toX:toX-sign*1.43f;
+    float edge=high?gripEdge:toY>fromY+.5f?toX:toX-sign*1.43f;
     P anchor=new((edge-px)*sign,(high?toY+.067f:fromY+.995f)-py,outward*.18f);
     float lockHand=high?Pulse(vault,0,.12f,.53f,.82f):Pulse(vault,.085f,.26f,.5f,.68f);
     wrist=P.Lerp(wrist,anchor,lockHand);
@@ -264,7 +261,6 @@ public partial class NightRun {
     float arc=Ease((attack-.065f)/.36f);
     wrist=P.Lerp(wrist,new P(.38f+.37f*Sin(PI*arc),height+.02f+.93f*arc,z),rise);
    }
-   if(lead&&power>0)wrist=P.Lerp(wrist,new P(.15f+.84f*contact,height+.24f,z*.57f),power);
    if(buckle>0)wrist=P.Lerp(wrist,root+new P(.075f+.074f*side,.03f+.16f*side,z*2),buckle);
    arm.Solve(basis,basePoint,World(wrist),Dir(pole),size,false,0,dt);
    P hand=arm.tip.joint.position,forearm=arm.lower.joint.position;

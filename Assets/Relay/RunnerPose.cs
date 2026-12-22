@@ -32,7 +32,7 @@ public partial class NightRun {
   float strike=hero?Pulse(t,0,.262f,.38f,1):
     g.wind>0?Ease(1-g.wind/.15f):Ease((g.wait-(1.12f-level*.12f-.22f))/.22f);
   float prep=hero?Pulse(t,0,.08f,.09f,.24f):windup;
-  float kick=hero&&((combo==3)||airKick)?strike:0;
+  float kick=hero&&kicking?strike:0;
   float punch=strike-kick;
   float target=hero?2.6f:(x-px)*sign;
   if(hero&&strike>0)foreach(var foe in foes){
@@ -129,7 +129,7 @@ public partial class NightRun {
    hand=P.Lerp(hand,shoulder+new P(-.37f*side,.106f,-side*.063f),kick);
    if(vaultT>0){
     // Hands target a fixed point on the obstacle, independent of root travel.
-    float edge=high?toX-sign*.83f:(fromX+toX)*.5f;
+    float edge=high?gripEdge:(fromX+toX)*.5f;
     P anchor=new((edge-px)*sign,(high?toY:fromY+.897f)-py,-side*.17f);
     float weight=high?Pulse(vaultT,0,.14f,.55f,.87f):side==1?Pulse(vaultT,.01f,.155f,.442f,.615f):0;
     if(!high&&side==-1)hand=P.Lerp(hand,shoulder+new P(-.51f,.069f,.035f),vault);

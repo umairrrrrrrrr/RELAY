@@ -8,8 +8,8 @@ public partial class NightRun {
  static readonly C paper=Hex(0xf4f6fb),mutedText=Hex(0xb3bdd2),panel=Hex(0x13182a),inkUI=Hex(0x090d18);
  static readonly string[] tabs={"HOME","SHOP","SKILLS","CONTROLS"};
  static readonly string[] grade={"INTRO","NORMAL","HARD","EXPERT"};
- static readonly string[] keys={"A    D","SPACE","S","S   +   SPACE","J","K","SHIFT","R    /    ESC","LEDGES","WALL KICK"};
- static readonly string[] help={"Move. Hold W + D at marked walls to run up.","Jump onto cyan tops. Jump again to launch.","Slide on foot or drop strike from the air.","Jump out of a slide after a shutter.","Chain three strikes or kick while airborne.","Parry just before the yellow bar fills.","Dash through enemies and purple walls.","Retry the route or pause.","Hold forward to climb. Release to hang. S drops.","From a hang, jump away from the wall."};
+ static readonly string[] keys={"A    D","SPACE","S","S   +   SPACE","J","K","L","SHIFT","R    /    ESC","LEDGES","WALL KICK"};
+ static readonly string[] help={"Move. Hold W + D at marked walls to run up.","Jump onto cyan tops. Jump again to launch.","Slide on foot or drop strike from the air.","Jump out of a slide after a shutter.","Jab, cross, uppercut. Punch in the air.","Roundhouse, push kick. Kick in the air.","Defend just before impact to counter.","Dash through enemies and purple walls.","Retry the route or pause.","Hold forward to climb. Release to hang. S drops.","From a hang, jump away from the wall."};
  Rect Area(float a,float b,float w,float h)=>new(Round(ox+a*scale),Round(oy+b*scale),Ceil(w*scale),Ceil(h*scale));
  void Box(float a,float b,float w,float h,C c){
   if(Event.current.type!=EventType.Repaint||w<=0)return;
@@ -160,13 +160,13 @@ public partial class NightRun {
   Text(50,140,"FIELD MANUAL",43,paper);
   Box(663,108,561,441,Hex(0x080e1b,.87f));
   Text(674,140,"STREET TECHNIQUES",26,Accent);
-  Technique(204,"fist","I","Uppercut","Lift a guard at close range.");
-  Technique(282,"boot-kick","L","Push kick","Break guard and create distance.");
-  Technique(360,"fulguro-punch","O","Driving cross","Spend 15 Flow for a heavy body shot.");
-  Technique(438,"chevrons-right","CTRL + SPACE","Springboard","Launch from a crate, shutter or deck.");
-  Technique(510,"wind","CTRL","Vault rebound","Hold through a vault to leap forward.");
+  Technique(204,"fist","J  J  J","Uppercut","Finish a jab and cross with a rising punch.");
+  Technique(282,"boot-kick","K  K","Push kick","Follow a roundhouse with a shove.");
+  Technique(360,"shield","L","Counter","Time your defense as a strike lands.");
+  Technique(438,"chevrons-right","SPACE","Ledge catch","Jump close to a shutter or striped board.");
+  Technique(510,"wind","S","Low route","Slide under the first step, then jump.");
   for(int i=0;i<keys.Length;i++){
-   float h=194+i*39;
+   float h=190+i*36;
    Plate(50,h-16,128,32,panel);Text(114,h,keys[i],15,Accent,1);Text(195,h,help[i],17,paper,0,false);
   }
   Text(50,594,"S at a standstill near an edge lowers you into a hang.",17,Accent,0,false);

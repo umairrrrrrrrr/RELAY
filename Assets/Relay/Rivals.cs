@@ -64,7 +64,7 @@ public partial class NightRun {
    g.braced=g.style==Style.Enforcer||round==5;g.wait=.54f+i*.34f;
   }
   x=Fork+(pair?36.3f:33);y=BaseY;dir=1;ground=true;v=vy=slide=hit=dash=chain=stun=parry=lean=air=land=buffer=attackBuffer=0;
-  combo=0;dive=false;life=Min(5,life+1);flow=Max(35,flow);
+  ResetMotion();combo=0;dive=false;life=Min(5,life+1);flow=Max(35,flow);
   cam=x+1.4f;camY=y+1.65f;follow=vertical=0;Play(Cue.Checkpoint,.31f);
   Note(round==5?calls[level]:pair?"DOUBLE TEAM":opponent[(int)foes[0].style]);
  }
